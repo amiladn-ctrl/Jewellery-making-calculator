@@ -103,7 +103,7 @@ h1 {
 }
 
 @media (min-width: 900px) {
-  .grid { grid-template-columns: 1fr 1fr; align-items: start; }
+  .grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
 }
 
 .card {
@@ -131,6 +131,16 @@ h2 {
 }
 
 .field:last-child { border-bottom: 0; }
+
+.field.stack {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.field.stack select,
+.field.stack input {
+  text-align: left;
+}
 
 .label {
   font-size: 14px;
@@ -214,6 +224,12 @@ select:focus {
   padding-top: 10px;
 }
 
+.row.muted span,
+.row.muted strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+
 .metric {
   background: var(--chip);
   border-radius: 12px;
@@ -230,6 +246,12 @@ select:focus {
 .metric-v {
   font-size: 20px;
   font-weight: 600;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .flag {
@@ -349,8 +371,73 @@ button.btn.ghost {
   line-height: 1.45;
 }
 
+.bars {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 84px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.bar-track {
+  height: 8px;
+  background: #efece8;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.bar-fill.wood { background: #5c4033; }
+.bar-fill.silver { background: #8a8a8a; }
+.bar-fill.stones { background: #2f6b4f; }
+.bar-fill.labour { background: #b45a2a; }
+.bar-fill.other { background: #7c766e; }
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chip strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .metric-grid { grid-template-columns: 1fr; }
+  .field { grid-template-columns: 1fr 100px; }
+}
+
 @media print {
   .nav, .actions, .presets { display: none !important; }
+  body { background: #fff; }
+  .card { break-inside: avoid; box-shadow: none; }
 }
 </style>
 </head>
@@ -368,14 +455,30 @@ button.btn.ghost {
 
   <main class="wrap">
     <h1 id="title">Base — molded, repeatable</h1>
-    <p class="sub">Costed pricing with metals, wastage, fees and tier floors. Edit any field — totals update live.</p>
+    <p class="sub">Ebony / abonos · solid silver · stones. Costed pricing with wastage, fees and tier floors. Edit any field — totals update live.</p>
 
     <div class="grid">
       <section class="card">
         <h2>Saved presets</h2>
         <div class="presets" id="presetList"></div>
 
-        <h2>Materials and making</h2>
+        <h2>Piece materials</h2>
+        <div class="chip-row">
+          <span class="chip">Wood <strong id="chipWood">—</strong></span>
+          <span class="chip">Silver <strong id="chipSilver">—</strong></span>
+          <span class="chip">Stones <strong id="chipStones">—</strong></span>
+        </div>
+
+        <div class="field stack">
+          <div class="label">Wood type<span class="hint">Limited pieces: ebanovina (ebony) or abonos (subfossil)</span></div>
+          <select id="woodType">
+            <option value="ebony">Ebanovina · ebony</option>
+            <option value="abonos">Abonos · subfossil wood</option>
+            <option value="other">Other solid wood</option>
+            <option value="none">No wood component</option>
+          </select>
+        </div>
+
         <div id="fields"></div>
 
         <div class="sep"></div>
@@ -393,13 +496,27 @@ button.btn.ghost {
         </div>
 
         <div class="field">
-          <div class="label">Metal preset<span class="hint">fills price per gram</span></div>
+          <div class="label">Silver preset<span class="hint">fills silver price per gram</span></div>
           <select id="metal">
             <option value="">Custom</option>
             <option value="5.5">Sterling silver · 5.50 KM/g</option>
+            <option value="6.2">Sterling silver premium · 6.20 KM/g</option>
             <option value="2.1">Brass · 2.10 KM/g</option>
             <option value="2.6">Bronze · 2.60 KM/g</option>
             <option value="180">14k gold · 180 KM/g</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="label">Wood preset<span class="hint">fills wood blank cost</span></div>
+          <select id="woodPreset">
+            <option value="">Custom</option>
+            <option value="18">Small ebony blank · 18 KM</option>
+            <option value="32">Medium ebony blank · 32 KM</option>
+            <option value="48">Large ebony blank · 48 KM</option>
+            <option value="28">Abonos small · 28 KM</option>
+            <option value="45">Abonos medium · 45 KM</option>
+            <option value="70">Abonos large / rare · 70 KM</option>
           </select>
         </div>
 
@@ -426,8 +543,12 @@ button.btn.ghost {
           <div class="hero-fx" id="heroFx">≈ 0 EUR · ≈ 0 GBP · ≈ 0 USD</div>
         </div>
 
+        <div class="row muted"><span>Wood component</span><strong id="outWood">0</strong></div>
+        <div class="row muted"><span>Silver / metal</span><strong id="outSilver">0</strong></div>
+        <div class="row muted"><span>Stones & pearls</span><strong id="outStones">0</strong></div>
+        <div class="row muted"><span>Findings, cast, finish, pack</span><strong id="outOtherMat">0</strong></div>
         <div class="row"><span>Direct materials</span><strong id="outDirect">0</strong></div>
-        <div class="row"><span>Failed-cast allowance</span><strong id="outWaste">0</strong></div>
+        <div class="row"><span>Failed-cast / scrap allowance</span><strong id="outWaste">0</strong></div>
         <div class="row"><span>Your labour</span><strong id="outLabour">0</strong></div>
         <div class="row total"><span>True cost</span><strong id="outCost">0</strong></div>
         <div class="row"><span>Wholesale (cost × 2)</span><strong id="outWhole">0</strong></div>
@@ -435,18 +556,53 @@ button.btn.ghost {
         <div class="row"><span>Net profit per piece</span><strong id="outProfit">0</strong></div>
         <div class="row"><span>Gross margin</span><strong id="outMargin">0%</strong></div>
 
-        <div class="metric">
-          <div class="metric-k">Effective pay per hour</div>
-          <div class="metric-v" id="outHourly">0 KM/h</div>
+        <div class="bars" aria-label="Cost composition">
+          <div class="bar-row">
+            <span>Wood</span>
+            <div class="bar-track"><div class="bar-fill wood" id="barWood"></div></div>
+            <span id="pctWood">0%</span>
+          </div>
+          <div class="bar-row">
+            <span>Silver</span>
+            <div class="bar-track"><div class="bar-fill silver" id="barSilver"></div></div>
+            <span id="pctSilver">0%</span>
+          </div>
+          <div class="bar-row">
+            <span>Stones</span>
+            <div class="bar-track"><div class="bar-fill stones" id="barStones"></div></div>
+            <span id="pctStones">0%</span>
+          </div>
+          <div class="bar-row">
+            <span>Labour</span>
+            <div class="bar-track"><div class="bar-fill labour" id="barLabour"></div></div>
+            <span id="pctLabour">0%</span>
+          </div>
+          <div class="bar-row">
+            <span>Other</span>
+            <div class="bar-track"><div class="bar-fill other" id="barOther"></div></div>
+            <span id="pctOther">0%</span>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-k">Effective pay per hour</div>
+            <div class="metric-v" id="outHourly">0 KM/h</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Piece + 1 modular add-on</div>
+            <div class="metric-v" id="outBundle">0 KM</div>
+          </div>
         </div>
 
         <div class="metric">
-          <div class="metric-k">Piece + 1 modular add-on</div>
-          <div class="metric-v" id="outBundle">0 KM</div>
+          <div class="metric-k">Adjusted silver weight</div>
+          <div class="metric-v" id="outAdjSilver">0 g</div>
         </div>
 
         <div class="flag" id="flagFloor">Checking floor…</div>
         <div class="flag" id="flagBench">Checking benchmark…</div>
+        <div class="flag" id="flagMaterial">Checking materials…</div>
 
         <h2 style="margin-top:20px">All tiers, same piece</h2>
         <table>
@@ -470,9 +626,10 @@ button.btn.ghost {
         </div>
 
         <p class="note">
-          Formula: cost = materials + failed-cast allowance + labour.
+          Formula: cost = wood + silver (with scrap buffer) + stones + findings/cast/finish/pack + failed-cast allowance + labour.
           Retail = max(round up to 10 of cost × tier multiplier, tier floor).
           Net is pre-tax. Keep about 25% of net for tax.
+          Wood is solid only. Silver is solid sterling unless you override price/gram.
         </p>
       </section>
     </div>
@@ -482,26 +639,110 @@ button.btn.ghost {
 (function () {
   var TIERS = {
     base: { name: "Base", title: "Base — molded, repeatable", mult: 4.0, floor: 280 },
-    limited: { name: "Limited", title: "Limited — made to order, once", mult: 4.6, floor: 500 },
-    bold: { name: "Bold", title: "Bold — statement, made to order", mult: 5.2, floor: 900 }
+    limited: { name: "Limited", title: "Limited — ebony / abonos, made to order", mult: 4.6, floor: 500 },
+    bold: { name: "Bold", title: "Bold — statement wood + silver, made to order", mult: 5.2, floor: 900 }
+  };
+
+  var WOOD_LABELS = {
+    ebony: "Ebanovina · ebony",
+    abonos: "Abonos · subfossil wood",
+    other: "Other solid wood",
+    none: "No wood"
   };
 
   var FIELD_DEFS = [
-    { key: "grams", label: "Metal weight", hint: "grams finished metal incl. sprue loss", value: 9 },
-    { key: "perG", label: "Metal price / gram", hint: "KM per gram", value: 5.5 },
-    { key: "cast", label: "Casting fee", hint: "KM per piece", value: 25 },
-    { key: "stones", label: "Stones / extras", hint: "KM", value: 0 },
-    { key: "cons", label: "Finishing consumables", hint: "wax, polish, abrasives", value: 8 },
-    { key: "ship", label: "Shipping / packaging", hint: "box, card, pouch, postage", value: 15 },
-    { key: "hours", label: "Your hours", hint: "wax, finish, admin, photo", value: 3 },
+    { key: "woodCost", label: "Wood blank / component", hint: "KM · ebony or abonos piece cost", value: 32 },
+    { key: "woodWaste", label: "Wood shaping loss", hint: "% extra blank risk / rework", value: 8 },
+    { key: "grams", label: "Silver weight", hint: "grams finished silver before scrap buffer", value: 9 },
+    { key: "perG", label: "Silver price / gram", hint: "KM per gram solid silver", value: 5.5 },
+    { key: "scrap", label: "Silver scrap buffer", hint: "% sprue, filing, polish loss", value: 12 },
+    { key: "cast", label: "Casting / fabrication fee", hint: "KM external cast or technical fee", value: 25 },
+    { key: "stones", label: "Stones / pearls", hint: "KM total set stones", value: 0 },
+    { key: "findings", label: "Findings / chain / pins", hint: "clasps, jump rings, posts, chain", value: 8 },
+    { key: "cons", label: "Finishing consumables", hint: "wax, polish, abrasives, glue, oil", value: 8 },
+    { key: "ship", label: "Shipping / packaging", hint: "box, card, pouch, postage share", value: 15 },
+    { key: "hours", label: "Your hours", hint: "carve, set, finish, admin, photo", value: 3 },
     { key: "rate", label: "Your hourly rate", hint: "KM per hour", value: 25 },
-    { key: "waste", label: "Failed-cast allowance", hint: "% of materials + casting", value: 12 },
+    { key: "waste", label: "Failed-piece allowance", hint: "% of core materials + casting", value: 12 },
     { key: "fee", label: "Payment + platform fee", hint: "% of retail", value: 6 }
   ];
+
+  var BUILTIN_PRESETS = {
+    "Default": null,
+    "Silver stud · Base": {
+      woodType: "none",
+      woodCost: 0,
+      woodWaste: 0,
+      grams: 4,
+      perG: 5.5,
+      scrap: 12,
+      cast: 12,
+      stones: 0,
+      findings: 4,
+      cons: 5,
+      ship: 12,
+      hours: 1.5,
+      rate: 25,
+      waste: 10,
+      fee: 6
+    },
+    "Ebony ring · Limited": {
+      woodType: "ebony",
+      woodCost: 32,
+      woodWaste: 8,
+      grams: 6,
+      perG: 5.5,
+      scrap: 12,
+      cast: 18,
+      stones: 0,
+      findings: 6,
+      cons: 8,
+      ship: 15,
+      hours: 4,
+      rate: 28,
+      waste: 12,
+      fee: 6
+    },
+    "Abonos + stone · Limited": {
+      woodType: "abonos",
+      woodCost: 45,
+      woodWaste: 10,
+      grams: 8,
+      perG: 5.5,
+      scrap: 12,
+      cast: 22,
+      stones: 35,
+      findings: 8,
+      cons: 10,
+      ship: 15,
+      hours: 5,
+      rate: 30,
+      waste: 12,
+      fee: 6
+    },
+    "Statement collar · Bold": {
+      woodType: "ebony",
+      woodCost: 70,
+      woodWaste: 10,
+      grams: 28,
+      perG: 5.5,
+      scrap: 14,
+      cast: 45,
+      stones: 60,
+      findings: 18,
+      cons: 14,
+      ship: 22,
+      hours: 8,
+      rate: 32,
+      waste: 15,
+      fee: 6
+    }
+  };
 
   var state = {
     tier: "base",
     currency: "KM",
+    woodType: "ebony",
     rates: { EUR: 1.95583, GBP: 2.28, USD: 1.79 },
     values: {},
     preset: "Default"
@@ -539,10 +780,14 @@ button.btn.ghost {
     return obj;
   }
 
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
   function load() {
     state.values = defaultValues();
     try {
-      var raw = localStorage.getItem("doba_pricing_v3");
+      var raw = localStorage.getItem("doba_pricing_wood_silver_v1");
       if (!raw) return;
       var data = JSON.parse(raw);
       if (data.values) {
@@ -554,6 +799,7 @@ button.btn.ghost {
       }
       if (data.tier && TIERS[data.tier]) state.tier = data.tier;
       if (data.currency) state.currency = data.currency;
+      if (data.woodType && WOOD_LABELS[data.woodType]) state.woodType = data.woodType;
       if (data.rates) {
         state.rates.EUR = num(data.rates.EUR, 1.95583);
         state.rates.GBP = num(data.rates.GBP, 2.28);
@@ -565,38 +811,81 @@ button.btn.ghost {
 
   function save() {
     try {
-      localStorage.setItem("doba_pricing_v3", JSON.stringify({
+      localStorage.setItem("doba_pricing_wood_silver_v1", JSON.stringify({
         values: state.values,
         tier: state.tier,
         currency: state.currency,
+        woodType: state.woodType,
         rates: state.rates,
         preset: state.preset
       }));
 
       var presets = getPresets();
-      presets[state.preset] = JSON.parse(JSON.stringify(state.values));
-      localStorage.setItem("doba_presets_v3", JSON.stringify(presets));
+      presets[state.preset] = {
+        values: clone(state.values),
+        woodType: state.woodType
+      };
+      localStorage.setItem("doba_presets_wood_silver_v1", JSON.stringify(presets));
     } catch (e) {}
   }
 
   function getPresets() {
+    var out = {};
+    var key;
+    for (key in BUILTIN_PRESETS) {
+      if (!Object.prototype.hasOwnProperty.call(BUILTIN_PRESETS, key)) continue;
+      if (BUILTIN_PRESETS[key] == null) {
+        out[key] = { values: defaultValues(), woodType: "ebony" };
+      } else {
+        out[key] = {
+          values: Object.assign(defaultValues(), clone(BUILTIN_PRESETS[key])),
+          woodType: BUILTIN_PRESETS[key].woodType || "ebony"
+        };
+        delete out[key].values.woodType;
+      }
+    }
     try {
-      var raw = localStorage.getItem("doba_presets_v3");
-      if (!raw) return { Default: defaultValues() };
+      var raw = localStorage.getItem("doba_presets_wood_silver_v1");
+      if (!raw) return out;
       var parsed = JSON.parse(raw);
-      if (!parsed.Default) parsed.Default = defaultValues();
-      return parsed;
+      for (key in parsed) {
+        if (!Object.prototype.hasOwnProperty.call(parsed, key)) continue;
+        if (parsed[key] && parsed[key].values) {
+          out[key] = {
+            values: Object.assign(defaultValues(), parsed[key].values),
+            woodType: parsed[key].woodType || "ebony"
+          };
+        } else if (parsed[key]) {
+          out[key] = {
+            values: Object.assign(defaultValues(), parsed[key]),
+            woodType: parsed[key].woodType || "ebony"
+          };
+          delete out[key].values.woodType;
+        }
+      }
+      return out;
     } catch (e) {
-      return { Default: defaultValues() };
+      return out;
     }
   }
 
   function calc(tierKey) {
     var v = state.values;
+    var woodType = state.woodType;
+
+    var woodCostRaw = woodType === "none" ? 0 : num(v.woodCost);
+    var woodWastePct = woodType === "none" ? 0 : num(v.woodWaste);
+    var wood = woodCostRaw * (1 + woodWastePct / 100);
+
     var grams = num(v.grams);
     var perG = num(v.perG);
+    var scrapPct = num(v.scrap);
+    var adjSilverG = grams * (1 + scrapPct / 100);
+    var silver = adjSilverG * perG;
+
     var cast = num(v.cast);
     var stones = num(v.stones);
+    var findings = num(v.findings);
     var cons = num(v.cons);
     var ship = num(v.ship);
     var hours = num(v.hours);
@@ -604,12 +893,13 @@ button.btn.ghost {
     var wastePct = num(v.waste);
     var feePct = num(v.fee);
 
-    var materialsCore = grams * perG + cast + stones + cons;
-    var direct = materialsCore + ship;
-    var waste = materialsCore * (wastePct / 100);
+    var coreMaterials = wood + silver + cast + stones + findings + cons;
+    var direct = coreMaterials + ship;
+    var waste = coreMaterials * (wastePct / 100);
     var labour = hours * rate;
     var cost = direct + waste + labour;
 
+    var otherMat = cast + findings + cons + ship;
     var tier = TIERS[tierKey];
     var raw = cost * tier.mult;
     var rounded = round10(raw);
@@ -621,7 +911,17 @@ button.btn.ghost {
     var whole = round10(cost * 2);
     var addon = Math.max(round10(cost * 0.4 * 4), 140);
 
+    var compositionBase = wood + silver + stones + labour + otherMat + waste;
+    function share(part) {
+      return compositionBase > 0 ? part / compositionBase : 0;
+    }
+
     return {
+      wood: wood,
+      silver: silver,
+      stones: stones,
+      otherMat: otherMat,
+      adjSilverG: adjSilverG,
       direct: direct,
       waste: waste,
       labour: labour,
@@ -635,7 +935,14 @@ button.btn.ghost {
       hourly: hourly,
       whole: whole,
       addon: addon,
-      floored: retail > rounded
+      floored: retail > rounded,
+      shares: {
+        wood: share(wood),
+        silver: share(silver),
+        stones: share(stones),
+        labour: share(labour),
+        other: share(otherMat + waste)
+      }
     };
   }
 
@@ -652,8 +959,14 @@ button.btn.ghost {
         btn.className = "preset-btn" + (name === state.preset ? " active" : "");
         btn.textContent = name;
         btn.onclick = function () {
+          var p = presets[name];
           state.preset = name;
-          state.values = JSON.parse(JSON.stringify(presets[name]));
+          state.values = clone(p.values);
+          state.woodType = p.woodType || "ebony";
+          if (state.woodType === "none") {
+            state.values.woodCost = 0;
+            state.values.woodWaste = 0;
+          }
           syncInputsFromState();
           save();
           renderPresets();
@@ -673,6 +986,7 @@ button.btn.ghost {
       (function (def) {
         var row = document.createElement("div");
         row.className = "field";
+        row.setAttribute("data-key", def.key);
 
         var label = document.createElement("div");
         label.className = "label";
@@ -707,15 +1021,26 @@ button.btn.ghost {
     }
   }
 
+  function updateWoodFieldVisibility() {
+    var showWood = state.woodType !== "none";
+    var keys = ["woodCost", "woodWaste"];
+    for (var i = 0; i < keys.length; i++) {
+      var row = document.querySelector('.field[data-key="' + keys[i] + '"]');
+      if (row) row.style.display = showWood ? "" : "none";
+    }
+  }
+
   function syncInputsFromState() {
     for (var i = 0; i < FIELD_DEFS.length; i++) {
       var key = FIELD_DEFS[i].key;
       if (fieldInputs[key]) fieldInputs[key].value = String(state.values[key]);
     }
     document.getElementById("currency").value = state.currency;
+    document.getElementById("woodType").value = state.woodType;
     document.getElementById("rateEUR").value = String(state.rates.EUR);
     document.getElementById("rateGBP").value = String(state.rates.GBP);
     document.getElementById("rateUSD").value = String(state.rates.USD);
+    updateWoodFieldVisibility();
   }
 
   function setActiveTier() {
@@ -730,6 +1055,12 @@ button.btn.ghost {
     }
   }
 
+  function setBar(id, ratio) {
+    var el = document.getElementById(id);
+    var pct = Math.max(0, Math.min(100, ratio * 100));
+    el.style.width = pct.toFixed(1) + "%";
+  }
+
   function render() {
     var t = TIERS[state.tier];
     var r = calc(state.tier);
@@ -742,6 +1073,14 @@ button.btn.ghost {
       " · ≈ " + money(r.retail, "GBP") +
       " · ≈ " + money(r.retail, "USD");
 
+    document.getElementById("chipWood").textContent = WOOD_LABELS[state.woodType] || "—";
+    document.getElementById("chipSilver").textContent = r.adjSilverG.toFixed(2) + " g adj.";
+    document.getElementById("chipStones").textContent = money(r.stones);
+
+    document.getElementById("outWood").textContent = money(r.wood);
+    document.getElementById("outSilver").textContent = money(r.silver);
+    document.getElementById("outStones").textContent = money(r.stones);
+    document.getElementById("outOtherMat").textContent = money(r.otherMat);
     document.getElementById("outDirect").textContent = money(r.direct);
     document.getElementById("outWaste").textContent = money(r.waste);
     document.getElementById("outLabour").textContent = money(r.labour);
@@ -752,6 +1091,19 @@ button.btn.ghost {
     document.getElementById("outMargin").textContent = r.margin.toFixed(1) + "%";
     document.getElementById("outHourly").textContent = money(r.hourly) + "/h";
     document.getElementById("outBundle").textContent = money(r.retail + r.addon);
+    document.getElementById("outAdjSilver").textContent =
+      r.adjSilverG.toFixed(2) + " g · " + money(r.silver);
+
+    setBar("barWood", r.shares.wood);
+    setBar("barSilver", r.shares.silver);
+    setBar("barStones", r.shares.stones);
+    setBar("barLabour", r.shares.labour);
+    setBar("barOther", r.shares.other);
+    document.getElementById("pctWood").textContent = Math.round(r.shares.wood * 100) + "%";
+    document.getElementById("pctSilver").textContent = Math.round(r.shares.silver * 100) + "%";
+    document.getElementById("pctStones").textContent = Math.round(r.shares.stones * 100) + "%";
+    document.getElementById("pctLabour").textContent = Math.round(r.shares.labour * 100) + "%";
+    document.getElementById("pctOther").textContent = Math.round(r.shares.other * 100) + "%";
 
     var floorEl = document.getElementById("flagFloor");
     if (r.floored) {
@@ -759,7 +1111,7 @@ button.btn.ghost {
       floorEl.textContent =
         "Tier floor lifted price from " + money(r.rounded) +
         " to " + money(t.floor) +
-        ". Add weight/hours or move this design down a tier.";
+        ". Add wood/silver/hours or move this design down a tier.";
     } else {
       floorEl.className = "flag good";
       floorEl.textContent =
@@ -784,6 +1136,23 @@ button.btn.ghost {
       msg += " Margin under 40% is not sustainable.";
     }
     benchEl.textContent = msg;
+
+    var matEl = document.getElementById("flagMaterial");
+    if (state.woodType === "none" && num(state.values.stones) <= 0) {
+      matEl.className = "flag";
+      matEl.textContent = "Silver-led piece. No wood or stone component costed.";
+    } else if (state.woodType !== "none" && num(state.values.stones) > 0) {
+      matEl.className = "flag good";
+      matEl.textContent =
+        WOOD_LABELS[state.woodType] + " + solid silver + stones. Full mixed-material cost active.";
+    } else if (state.woodType !== "none") {
+      matEl.className = "flag good";
+      matEl.textContent =
+        WOOD_LABELS[state.woodType] + " + solid silver. Wood loss and silver scrap buffers included.";
+    } else {
+      matEl.className = "flag good";
+      matEl.textContent = "Solid silver + stones. Silver scrap buffer included.";
+    }
 
     var compare = document.getElementById("compare");
     compare.innerHTML = "";
@@ -824,11 +1193,43 @@ button.btn.ghost {
       render();
     });
 
+    document.getElementById("woodType").addEventListener("change", function (e) {
+      state.woodType = e.target.value;
+      if (state.woodType === "none") {
+        state.values.woodCost = 0;
+        state.values.woodWaste = 0;
+        if (fieldInputs.woodCost) fieldInputs.woodCost.value = "0";
+        if (fieldInputs.woodWaste) fieldInputs.woodWaste.value = "0";
+      } else if (num(state.values.woodCost) === 0) {
+        state.values.woodCost = state.woodType === "abonos" ? 45 : 32;
+        state.values.woodWaste = 8;
+        if (fieldInputs.woodCost) fieldInputs.woodCost.value = String(state.values.woodCost);
+        if (fieldInputs.woodWaste) fieldInputs.woodWaste.value = String(state.values.woodWaste);
+      }
+      updateWoodFieldVisibility();
+      save();
+      render();
+    });
+
     document.getElementById("metal").addEventListener("change", function (e) {
       var val = e.target.value;
       if (!val) return;
       state.values.perG = num(val);
       if (fieldInputs.perG) fieldInputs.perG.value = String(state.values.perG);
+      save();
+      render();
+    });
+
+    document.getElementById("woodPreset").addEventListener("change", function (e) {
+      var val = e.target.value;
+      if (!val) return;
+      if (state.woodType === "none") {
+        state.woodType = "ebony";
+        document.getElementById("woodType").value = "ebony";
+        updateWoodFieldVisibility();
+      }
+      state.values.woodCost = num(val);
+      if (fieldInputs.woodCost) fieldInputs.woodCost.value = String(state.values.woodCost);
       save();
       render();
     });
@@ -852,7 +1253,7 @@ button.btn.ghost {
 
   function bindActions() {
     document.getElementById("btnSave").addEventListener("click", function () {
-      var name = window.prompt("Preset name", state.preset === "Default" ? "Design 1" : state.preset);
+      var name = window.prompt("Preset name", state.preset === "Default" ? "Ebony design 1" : state.preset);
       if (name === null) return;
       name = String(name).trim();
       if (!name) name = "Default";
@@ -870,7 +1271,10 @@ button.btn.ghost {
       state.rates = { EUR: 1.95583, GBP: 2.28, USD: 1.79 };
       state.currency = "KM";
       state.tier = "base";
+      state.woodType = "ebony";
       state.preset = "Default";
+      document.getElementById("metal").value = "";
+      document.getElementById("woodPreset").value = "";
       syncInputsFromState();
       setActiveTier();
       save();
@@ -885,6 +1289,7 @@ button.btn.ghost {
     document.getElementById("btnCsv").addEventListener("click", function () {
       var rows = [];
       rows.push(["field", "value"]);
+      rows.push(["wood_type", state.woodType]);
       for (var i = 0; i < FIELD_DEFS.length; i++) {
         rows.push([FIELD_DEFS[i].label, state.values[FIELD_DEFS[i].key]]);
       }
@@ -892,7 +1297,10 @@ button.btn.ghost {
       rows.push(["GBP rate", state.rates.GBP]);
       rows.push(["USD rate", state.rates.USD]);
       rows.push([]);
-      rows.push(["tier", "multiplier", "floor_KM", "retail_KM", "cost_KM", "net_KM", "margin_pct", "hourly_KM"]);
+      rows.push([
+        "tier", "multiplier", "floor_KM", "retail_KM", "cost_KM",
+        "wood_KM", "silver_KM", "stones_KM", "net_KM", "margin_pct", "hourly_KM"
+      ]);
 
       var keys = ["base", "limited", "bold"];
       for (var j = 0; j < keys.length; j++) {
@@ -904,6 +1312,9 @@ button.btn.ghost {
           TIERS[k].floor,
           Math.round(c.retail),
           Math.round(c.cost),
+          Math.round(c.wood),
+          Math.round(c.silver),
+          Math.round(c.stones),
           Math.round(c.net),
           c.margin.toFixed(1),
           Math.round(c.hourly)
@@ -920,7 +1331,7 @@ button.btn.ghost {
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
-      a.download = "doba-pricing.csv";
+      a.download = "doba-pricing-wood-silver.csv";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
