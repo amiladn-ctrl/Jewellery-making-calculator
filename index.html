@@ -1,1574 +1,528 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f6f4">
-<title>doba.objects — Pricing Calculator</title>
-<style>
-:root {
-  --bg: #f7f6f4;
-  --surface: #ffffff;
-  --line: #e5e2dd;
-  --ink: #1c1b19;
-  --muted: #7c766e;
-  --accent: #1c1b19;
-  --good: #2f6b4f;
-  --warn: #b45a2a;
-  --bad: #9e2b2b;
-  --chip: #efedea;
-  --r: 16px;
-  --pad: 18px;
-}
-
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-html, body { margin: 0; padding: 0; }
-
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  -webkit-text-size-adjust: 100%;
-}
-
-.nav {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: #f7f6f4;
-  border-bottom: 1px solid var(--line);
-}
-
-.nav-inner {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 12px var(--pad);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.brand {
-  font-weight: 600;
-  font-size: 15px;
-  white-space: nowrap;
-}
-
-.tiers {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-}
-
-.tier-btn {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--muted);
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.tier-btn.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-}
-
-.wrap {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 20px var(--pad) 60px;
-}
-
-h1 {
-  font-size: 22px;
-  font-weight: 600;
-  margin: 0 0 6px;
-}
-
-.sub {
-  color: var(--muted);
-  font-size: 14px;
-  margin: 0 0 20px;
-}
-
-.grid {
-  display: grid;
-  gap: 16px;
-}
-
-@media (min-width: 900px) {
-  .grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: 18px;
-}
-
-h2 {
-  margin: 0 0 12px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.field {
-  display: grid;
-  grid-template-columns: 1fr 110px;
-  gap: 10px;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.field:last-child { border-bottom: 0; }
-
-.field.stack {
-  grid-template-columns: 1fr;
-  gap: 6px;
-}
-
-.field.stack select,
-.field.stack input {
-  text-align: left;
-}
-
-.label {
-  font-size: 14px;
-}
-
-.hint {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-input[type="text"],
-input[type="number"],
-select {
-  width: 100%;
-  min-height: 42px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: 15px;
-  text-align: right;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-select { text-align: left; }
-
-input:focus,
-select:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.hero {
-  background: var(--accent);
-  color: #fff;
-  border-radius: var(--r);
-  padding: 18px;
-  margin-bottom: 14px;
-}
-
-.hero-k {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-.hero-v {
-  font-size: 34px;
-  font-weight: 600;
-  margin: 4px 0;
-}
-
-.hero-fx {
-  font-size: 13px;
-  opacity: 0.75;
-}
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-}
-
-.row:last-child { border-bottom: 0; }
-
-.row strong {
-  font-variant-numeric: tabular-nums;
-}
-
-.row.total {
-  font-size: 16px;
-  padding-top: 10px;
-}
-
-.row.muted span,
-.row.muted strong {
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.metric {
-  background: var(--chip);
-  border-radius: 12px;
-  padding: 12px;
-  margin: 10px 0;
-}
-
-.metric-k {
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 4px;
-}
-
-.metric-v {
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.metric-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.metric-grid.single {
-  grid-template-columns: 1fr;
-}
-
-.flag {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  border: 1px solid var(--line);
-  background: #f3f1ed;
-}
-
-.flag.good {
-  background: #eef4f0;
-  border-color: #cfe0d6;
-  color: var(--good);
-}
-
-.flag.warn {
-  background: #fbf1ea;
-  border-color: #eeddcf;
-  color: var(--warn);
-}
-
-.flag.bad {
-  background: #f8ecec;
-  border-color: #e8cfcf;
-  color: var(--bad);
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  margin-top: 8px;
-}
-
-th, td {
-  padding: 8px 4px;
-  border-bottom: 1px solid var(--line);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-th:first-child,
-td:first-child { text-align: left; }
-
-th {
-  color: var(--muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-tr.active td {
-  background: var(--chip);
-  font-weight: 600;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-button.btn {
-  flex: 1 1 auto;
-  min-height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: #fff;
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-  padding: 10px 12px;
-}
-
-button.btn.ghost {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--line);
-}
-
-.presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.preset-btn {
-  border: 1px solid var(--line);
-  background: var(--chip);
-  color: var(--ink);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.preset-btn.active {
-  border-color: var(--accent);
-  font-weight: 600;
-}
-
-.sep {
-  height: 1px;
-  background: var(--line);
-  margin: 18px 0;
-}
-
-.note {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.bars {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0 4px;
-}
-
-.bar-row {
-  display: grid;
-  grid-template-columns: 84px 1fr 48px;
-  gap: 8px;
-  align-items: center;
-  font-size: 12px;
-}
-
-.bar-track {
-  height: 8px;
-  background: #efece8;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.bar-fill {
-  height: 100%;
-  width: 0%;
-  border-radius: inherit;
-  background: var(--accent);
-  transition: width 0.2s ease;
-}
-
-.bar-fill.wood { background: #5c4033; }
-.bar-fill.silver { background: #8a8a8a; }
-.bar-fill.stones { background: #2f6b4f; }
-.bar-fill.labour { background: #b45a2a; }
-.bar-fill.other { background: #7c766e; }
-
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: var(--chip);
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.chip strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.hidden { display: none !important; }
-
-@media (max-width: 640px) {
-  .metric-grid { grid-template-columns: 1fr; }
-  .field { grid-template-columns: 1fr 100px; }
-}
-
-@media print {
-  .nav, .actions, .presets { display: none !important; }
-  body { background: #fff; }
-  .card { break-inside: avoid; box-shadow: none; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>doba.objects | Modern Objects</title>
+  <meta name="description" content="Solid metal and wood jewellery and objects, designed and made in Sarajevo.">
+  <link rel="icon" href="2027-icon-web.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    // Lists every image that fails to load in the browser console (F12)
+    document.addEventListener('error', e => {
+      if (e.target.tagName === 'IMG') console.warn('Image not found:', e.target.getAttribute('src'));
+    }, true);
+  </script>
+
+  <style>
+    :root { --bg:#faf9f7; --surface:#fff; --text:#1c1c1c; --muted:#6b6b6b; --accent:#bfa268; --border:#e8e4df; --radius:.5rem; --shadow:0 4px 20px rgba(0,0,0,.04); --max-width:72rem; --header-height:4.5rem; --font:'Montserrat',system-ui,sans-serif; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; }
+    body { display:flex; flex-direction:column; min-height:100vh; background:var(--bg); color:var(--text); font-family:var(--font); line-height:1.6; }
+    img { display:block; max-width:100%; }
+    a { color:inherit; text-decoration:none; }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    .container { width:90%; max-width:var(--max-width); margin-inline:auto; }
+    .section { padding:4rem 0; }
+    main { flex:1; }
+    .page { display:none; }
+    .page.is-active { display:block; }
+    h1,h2,h3 { font-weight:400; letter-spacing:-.02em; }
+
+    .header { position:sticky; top:0; z-index:100; height:var(--header-height); overflow:hidden; background:rgba(250,249,247,.96); backdrop-filter:blur(10px); }
+    .header__inner { display:flex; align-items:center; justify-content:space-between; height:100%; padding-right:.75rem; }
+    .logo { display:flex; align-items:center; flex:1 1 auto; min-width:0; height:100%; padding-left:.75rem; overflow:hidden; }
+    .logo img { width:auto; height:4.5rem; max-width:none; transform:translateY(2px); }
+    .menu-toggle { display:flex; flex-direction:column; justify-content:center; gap:6px; width:36px; height:36px; flex-shrink:0; border:0; background:transparent; }
+    .menu-toggle span { display:block; width:100%; height:2px; background:var(--text); transition:transform .25s, opacity .25s; }
+    .menu-toggle.is-active span:first-child { transform:translateY(8px) rotate(45deg); }
+    .menu-toggle.is-active span:nth-child(2) { opacity:0; }
+    .menu-toggle.is-active span:last-child { transform:translateY(-8px) rotate(-45deg); }
+
+    .nav-backdrop { position:fixed; inset:0; z-index:98; visibility:hidden; opacity:0; background:rgba(28,28,28,.5); backdrop-filter:blur(6px); transition:opacity .3s, visibility .3s; }
+    .nav-backdrop.is-open { visibility:visible; opacity:1; }
+    .nav { position:fixed; inset:var(--header-height) 0 0 auto; z-index:99; display:flex; flex-direction:column; align-items:flex-start; justify-content:safe center; gap:1.5rem; width:min(100%,22rem); padding:2rem 2.5rem; overflow-y:auto; border-left:1px solid var(--border); background:rgba(250,249,247,.98); box-shadow:-12px 0 40px rgba(0,0,0,.12); transform:translateX(100%); visibility:hidden; transition:transform .3s, visibility .3s; }
+    .nav.is-open { transform:translateX(0); visibility:visible; }
+    .nav a { font-size:1.1rem; font-weight:500; letter-spacing:.05em; text-transform:uppercase; }
+    .nav a:hover, .nav a.is-active { color:var(--accent); }
+    .nav__divider { flex-shrink:0; width:2rem; height:1px; background:var(--border); }
+
+    .hero { position:relative; display:flex; align-items:center; justify-content:center; min-height:55svh; padding:2.5rem 0; overflow:hidden; text-align:center; }
+    .hero__image, .hero__overlay { position:absolute; inset:0; }
+    .hero__image { width:100%; height:100%; object-fit:cover; opacity:.4; }
+    .hero__overlay { background:rgba(250,249,247,.35); }
+    .hero__content { position:relative; z-index:1; width:90%; }
+    .hero h1 { margin-bottom:1rem; line-height:1; }
+    .hero-logo { width:16vw; max-width:260px; min-width:140px; margin:0 auto; }
+    .hero p { max-width:40ch; margin:0 auto 2rem; font-size:clamp(1rem,2.5vw,1.25rem); }
+
+    .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:.85rem 2rem; border:1px solid var(--text); background:var(--text); color:var(--surface); font-size:.8rem; font-weight:500; letter-spacing:.05em; text-align:center; text-transform:uppercase; transition:background .2s, color .2s; }
+    .btn:hover, .btn:focus-visible { background:transparent; color:var(--text); }
+    .btn--ghost { background:transparent; color:var(--text); }
+    .btn--ghost:hover, .btn--ghost:focus-visible { background:var(--text); color:var(--surface); }
+
+    .about__grid { display:grid; align-items:center; gap:2.5rem; }
+    .about__image { aspect-ratio:4/5; overflow:hidden; border-radius:var(--radius); background:var(--border); }
+    .about__image img { width:100%; height:100%; object-fit:cover; }
+    .about h2, .section > .container > h2 { margin-bottom:1rem; font-size:clamp(1.75rem,4vw,2.5rem); }
+    .about p, .section__intro, .page-header__desc { color:var(--muted); }
+    .about p { margin-bottom:1rem; }
+    .section__intro { margin-bottom:1.5rem; }
+    .page-header { padding:3.5rem 0 1.5rem; }
+    .page-header h1, .contact-page h1 { margin-bottom:.75rem; font-size:clamp(2rem,5vw,3rem); }
+    .breadcrumb { margin-bottom:1rem; color:var(--muted); font-size:.75rem; letter-spacing:.04em; text-transform:uppercase; }
+
+    .collections-preview__grid, .gallery-grid { display:grid; gap:1.25rem; grid-template-columns:minmax(0,1fr); }
+    .preview-card, .gallery-item { overflow:hidden; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); box-shadow:var(--shadow); }
+    .preview-card { transition:transform .2s; }
+    .preview-card:hover, .gallery-item:hover { transform:translateY(-4px); }
+    .preview-card__media, .gallery-item { aspect-ratio:1; overflow:hidden; background:#f0ede8; }
+    .preview-card__media img, .gallery-item img { width:100%; height:100%; object-fit:cover; transition:transform .3s; }
+    .gallery-item:hover img, .preview-card:hover img { transform:scale(1.03); }
+    .preview-card__body { padding:1.25rem; }
+    .preview-card__title { font-size:1rem; font-weight:500; }
+    .preview-card__meta { color:var(--muted); font-size:.8rem; }
+
+    /* Product cards (Novo Doba and Wood Doba) */
+    .product-grid { display:grid; gap:.75rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .card { display:flex; flex-direction:column; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); overflow:hidden; text-align:center; }
+    .card img { width:100%; aspect-ratio:1; object-fit:cover; background:#f0ede8; }
+    .card__body { display:flex; flex:1; flex-direction:column; align-items:center; gap:.25rem; padding:.75rem; }
+    .card h3 { font-size:.9rem; font-weight:500; }
+    .card p { color:var(--muted); font-size:.8rem; }
+    .card .btn { margin-top:auto; min-height:44px; padding:.4rem 1rem; font-size:.7rem; }
+    .card .availability { margin-top:auto; padding-top:.5rem; color:var(--text); font-weight:500; }
+
+    .info-content { max-width:42rem; padding-bottom:4rem; }
+    .info-content p, .info-content ul { margin-bottom:1rem; }
+    .info-content ul { padding-left:1.25rem; }
+    .info-content li { margin-bottom:.5rem; }
+    .info-content h2 { margin-bottom:.75rem; font-size:1.5rem; }
+    .info-content hr { margin:2rem 0; border:0; border-top:1px solid var(--border); }
+    .care-label { display:block; font-weight:500; }
+    .contact-page { padding:4rem 0; }
+
+    .home-info { padding:2rem 0 4.5rem; border-top:1px solid var(--border); }
+    .home-info__inner { display:flex; flex-direction:column; gap:1rem; max-width:36rem; }
+    .footer { padding:2.5rem 0; border-top:1px solid var(--border); text-align:center; }
+    .footer__brand { margin-bottom:.75rem; font-size:1.25rem; font-weight:500; }
+    .footer__copy { color:var(--muted); font-size:.8rem; }
+
+    @media (min-width:640px) {
+      .collections-preview__grid, .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+      .home-info__inner { flex-direction:row; justify-content:center; max-width:none; }
+    }
+    @media (min-width:768px) {
+      .logo img { height:4.5rem; }
+      .about__grid { grid-template-columns:1fr 1fr; gap:4rem; }
+      .collections-preview__grid { grid-template-columns:repeat(3,1fr); }
+    }
+    @media (min-width:1024px) {
+      .gallery-grid { grid-template-columns:repeat(3,1fr); }
+      .product-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    }
+    @media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
+    .about-page { max-width:52rem; padding-bottom:4rem; }
+    .about-page p { margin-bottom:1rem; }
+    .about-page h2 { margin:2rem 0 .75rem; font-size:1.5rem; }
+    .about-page img { width:100%; object-fit:cover; border-radius:var(--radius); }
+    .about-page .wide { aspect-ratio:16/10; margin:2rem 0; }
+    .duo { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin:2rem 0; }
+    .duo img { aspect-ratio:4/5; }
+    .contact-form { display:grid; gap:1rem; max-width:32rem; margin-bottom:2rem; }
+    .contact-form label { display:grid; gap:.25rem; font-size:.85rem; font-weight:500; }
+    .contact-form input, .contact-form textarea { width:100%; padding:.75rem; font:inherit; font-size:1rem; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
+    .contact-form .btn { justify-self:start; }
+    .socials { display:flex; gap:1rem; margin-bottom:1rem; }
+    .socials a { display:flex; width:44px; height:44px; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:50%; }
+    .socials a:hover { color:var(--accent); }
+    .socials svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+    .footer .socials { justify-content:center; }
+  </style>
 </head>
+
 <body>
-  <header class="nav">
-    <div class="nav-inner">
-      <div class="brand">doba.objects · pricing</div>
-      <div class="tiers" id="tierButtons">
-        <button type="button" class="tier-btn active" data-tier="base">Base</button>
-        <button type="button" class="tier-btn" data-tier="limited">Limited</button>
-        <button type="button" class="tier-btn" data-tier="bold">Bold</button>
-      </div>
+  <header class="header">
+    <div class="header__inner">
+      <a href="#home" class="logo" data-link aria-label="Go to home"><img src="2027-icon.svg" alt="doba.objects logo"></a>
+      <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </header>
 
-  <main class="wrap">
-    <h1 id="title">Base — molded, repeatable</h1>
-    <p class="sub">Ebony · solid silver · stones. Costed pricing with CNC/studio wood rent, wastage, fees and tier floors. Edit any field — totals update live.</p>
+  <div class="nav-backdrop" aria-hidden="true"></div>
+  <nav class="nav" aria-label="Main navigation">
+    <a href="#home" data-link>Home</a>
+    <div class="nav__divider"></div>
+    <a href="#novo-doba" data-link>Novo doba</a>
+    <a href="#limited" data-link>Wood doba</a>
+    <a href="#bold" data-link>Gallery of Works</a>
+    <div class="nav__divider"></div>
+    <a href="#about" data-link>About</a>
+    <a href="#studio" data-link>Studio</a>
+    <a href="#care" data-link>How to care</a>
+    <div class="nav__divider"></div>
+    <a href="#contact" data-link>Contact</a>
+  </nav>
 
-    <div class="grid">
-      <section class="card">
-        <h2>Presets</h2>
-        <div class="presets" id="presetList"></div>
-
-        <h2>Piece materials</h2>
-        <div class="chip-row">
-          <span class="chip">Wood <strong id="chipWood">—</strong></span>
-          <span class="chip">Silver <strong id="chipSilver">—</strong></span>
-          <span class="chip">Stones <strong id="chipStones">—</strong></span>
-        </div>
-
-        <div class="field stack" id="woodTypeField">
-          <div class="label">Wood type<span class="hint">Limited: ebanovina (ebony). Bold may use wood without blank piece cost.</span></div>
-          <select id="woodType">
-            <option value="ebony">Ebanovina · ebony</option>
-            <option value="abonos">Abonos · subfossil wood</option>
-            <option value="other">Other solid wood</option>
-            <option value="none">No wood component</option>
-          </select>
-        </div>
-
-        <div id="fields"></div>
-
-        <div class="sep"></div>
-
-        <h2>Currency and rates</h2>
-
-        <div class="field">
-          <div class="label">Currency display<span class="hint">live conversion only</span></div>
-          <select id="currency">
-            <option value="KM">KM</option>
-            <option value="EUR">EUR</option>
-            <option value="GBP">GBP</option>
-            <option value="USD">USD</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <div class="label">Silver preset<span class="hint">fills silver price per gram</span></div>
-          <select id="metal">
-            <option value="">Custom</option>
-            <option value="5.5">Sterling silver · 5.50 KM/g</option>
-            <option value="6.2">Sterling silver premium · 6.20 KM/g</option>
-            <option value="2.1">Brass · 2.10 KM/g</option>
-            <option value="2.6">Bronze · 2.60 KM/g</option>
-            <option value="180">14k gold · 180 KM/g</option>
-          </select>
-        </div>
-
-        <div class="field" id="woodPresetField">
-          <div class="label">Wood blank preset<span class="hint">fills wood piece cost · not used on Bold</span></div>
-          <select id="woodPreset">
-            <option value="">Custom</option>
-            <option value="18">Small ebony blank · 18 KM</option>
-            <option value="32">Medium ebony blank · 32 KM</option>
-            <option value="48">Large ebony blank · 48 KM</option>
-            <option value="28">Abonos small · 28 KM</option>
-            <option value="45">Abonos medium · 45 KM</option>
-            <option value="70">Abonos large / rare · 70 KM</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <div class="label">EUR rate<span class="hint">BiH peg default 1.95583</span></div>
-          <input id="rateEUR" type="text" inputmode="decimal" value="1.95583">
-        </div>
-
-        <div class="field">
-          <div class="label">GBP rate<span class="hint">manual bank rate</span></div>
-          <input id="rateGBP" type="text" inputmode="decimal" value="2.28">
-        </div>
-
-        <div class="field">
-          <div class="label">USD rate<span class="hint">manual bank rate</span></div>
-          <input id="rateUSD" type="text" inputmode="decimal" value="1.79">
+  <main>
+    <section id="home" class="page is-active">
+      <section class="hero">
+        <img class="hero__image" src="doba-background-2.jpg" alt="">
+        <div class="hero__overlay"></div>
+        <div class="hero__content">
+          <h1><img src="logotext.svg" alt="doba objects" class="hero-logo"></h1>
+          <p>Objects shaped for everyday expression.</p>
+          <a href="#novo-doba" class="btn" data-link>Explore collections</a>
         </div>
       </section>
 
-      <section class="card">
-        <div class="hero">
-          <div class="hero-k">Retail price · <span id="heroTier">Base</span></div>
-          <div class="hero-v" id="heroRetail">0 KM</div>
-          <div class="hero-fx" id="heroFx">≈ 0 EUR · ≈ 0 GBP · ≈ 0 USD</div>
-        </div>
-
-        <div class="row muted"><span>Wood blank / piece</span><strong id="outWoodBlank">0</strong></div>
-        <div class="row muted"><span>CNC / studio wood rent</span><strong id="outCnc">0</strong></div>
-        <div class="row muted"><span>Wood total</span><strong id="outWood">0</strong></div>
-        <div class="row muted"><span>Silver / metal</span><strong id="outSilver">0</strong></div>
-        <div class="row muted"><span>Stones & pearls</span><strong id="outStones">0</strong></div>
-        <div class="row muted"><span>Findings, cast, finish, pack</span><strong id="outOtherMat">0</strong></div>
-        <div class="row"><span>Direct materials</span><strong id="outDirect">0</strong></div>
-        <div class="row"><span>Failed-cast / scrap allowance</span><strong id="outWaste">0</strong></div>
-        <div class="row"><span>Your labour</span><strong id="outLabour">0</strong></div>
-        <div class="row total"><span>True cost</span><strong id="outCost">0</strong></div>
-        <div class="row"><span>Wholesale (cost × 2)</span><strong id="outWhole">0</strong></div>
-        <div class="row"><span>Payment and platform fees</span><strong id="outFees">0</strong></div>
-        <div class="row"><span>Net profit per piece</span><strong id="outProfit">0</strong></div>
-        <div class="row"><span>Gross margin</span><strong id="outMargin">0%</strong></div>
-
-        <div class="bars" aria-label="Cost composition">
-          <div class="bar-row">
-            <span>Wood</span>
-            <div class="bar-track"><div class="bar-fill wood" id="barWood"></div></div>
-            <span id="pctWood">0%</span>
-          </div>
-          <div class="bar-row">
-            <span>Silver</span>
-            <div class="bar-track"><div class="bar-fill silver" id="barSilver"></div></div>
-            <span id="pctSilver">0%</span>
-          </div>
-          <div class="bar-row">
-            <span>Stones</span>
-            <div class="bar-track"><div class="bar-fill stones" id="barStones"></div></div>
-            <span id="pctStones">0%</span>
-          </div>
-          <div class="bar-row">
-            <span>Labour</span>
-            <div class="bar-track"><div class="bar-fill labour" id="barLabour"></div></div>
-            <span id="pctLabour">0%</span>
-          </div>
-          <div class="bar-row">
-            <span>Other</span>
-            <div class="bar-track"><div class="bar-fill other" id="barOther"></div></div>
-            <span id="pctOther">0%</span>
+      <section class="section about">
+        <div class="container about__grid">
+          <div class="about__image"><img src="n1.jpg" alt="doba.objects studio jewellery"></div>
+          <div>
+            <h2>About the brand</h2>
+            <p>Doba Objects creates refined, wearable pieces for people who appreciate quiet detail. Every item is designed with intention, balancing minimal form with lasting material.</p>
+            <p>Our jewellery is made for layering, gifting, and keeping. Small objects that become part of your daily uniform.</p>
+            <a href="#contact" class="btn btn--ghost" data-link>Get in touch</a>
+            <a href="#about" class="btn" data-link>About us</a>
           </div>
         </div>
-
-        <div class="metric-grid" id="metricGrid">
-          <div class="metric">
-            <div class="metric-k">Effective pay per hour</div>
-            <div class="metric-v" id="outHourly">0 KM/h</div>
-          </div>
-          <div class="metric" id="bundleMetric">
-            <div class="metric-k">Piece + 1 modular add-on</div>
-            <div class="metric-v" id="outBundle">0 KM</div>
-          </div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-k">Adjusted silver weight</div>
-          <div class="metric-v" id="outAdjSilver">0 g</div>
-        </div>
-
-        <div class="flag" id="flagFloor">Checking floor…</div>
-        <div class="flag" id="flagBench">Checking benchmark…</div>
-        <div class="flag" id="flagMaterial">Checking materials…</div>
-
-        <h2 style="margin-top:20px">All tiers, same piece</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Tier</th>
-              <th>×</th>
-              <th>Retail</th>
-              <th>Net</th>
-              <th>Margin</th>
-            </tr>
-          </thead>
-          <tbody id="compare"></tbody>
-        </table>
-
-        <div class="actions">
-          <button type="button" class="btn" id="btnSave">Save preset</button>
-          <button type="button" class="btn ghost" id="btnCsv">Export CSV</button>
-          <button type="button" class="btn ghost" id="btnPrint">Print</button>
-          <button type="button" class="btn ghost" id="btnReset">Reset</button>
-        </div>
-
-        <p class="note">
-          Formula: cost = wood blank (all presets except Bold) + CNC/studio wood rent (when wood) + silver (scrap buffer) + stones + findings/cast/finish/pack + failed-piece allowance + labour.
-          Retail = max(round up to 10 of cost × tier multiplier, tier floor).
-          Modular add-on pricing shows on Base only.
-          Net is pre-tax. Keep about 25% of net for tax.
-        </p>
       </section>
-    </div>
+
+      <section class="section">
+        <div class="container">
+          <h2>Collections</h2>
+          <p class="section__intro">Explore the Doba Objects world: signature essentials, one-of-one pieces, and a gallery of works.</p>
+          <div class="collections-preview__grid">
+            <a href="#novo-doba" class="preview-card" data-link>
+              <div class="preview-card__media"><img src="fav.jpg" alt="Novo Doba collection"></div>
+              <div class="preview-card__body"><h3 class="preview-card__title">Novo Doba</h3><p class="preview-card__meta">Timeless silhouettes in silver</p></div>
+            </a>
+            <a href="#limited" class="preview-card" data-link>
+              <div class="preview-card__media"><img src="img-3206.jpg" alt="Wood Doba collection"></div>
+              <div class="preview-card__body"><h3 class="preview-card__title">Wood Doba</h3><p class="preview-card__meta">A numbered series of one-of-one pieces</p></div>
+            </a>
+            <a href="#bold" class="preview-card" data-link>
+              <div class="preview-card__media"><img src="n1.jpg" alt="Gallery of Works"></div>
+              <div class="preview-card__body"><h3 class="preview-card__title">Gallery of Works</h3><p class="preview-card__meta">Visual archive of bold and archival pieces</p></div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="home-info">
+        <div class="container home-info__inner">
+          <a href="#care" class="btn btn--ghost" data-link>How to care</a>
+          <a href="#studio" class="btn" data-link>Studio structure and production</a>
+        </div>
+      </section>
+    </section>
+
+    <section id="novo-doba" class="page">
+      <div class="container page-header">
+        <p class="breadcrumb"><a href="#home" data-link>Home</a> / Novo doba</p>
+        <h1>Novo Doba</h1>
+        <p class="page-header__desc">The core collection. Timeless silhouettes in silver.</p>
+      </div>
+
+      <div class="container section">
+        <!-- One card = one product. Edit the name and price; the email updates automatically. -->
+        <div class="product-grid">
+          <article class="card">
+            <img src="soonplchldr.jpg" alt="Novo Doba piece 1" loading="lazy">
+            <div class="card__body">
+              <h3>Piece name 1</h3>
+              <p class="price">From 00 KM</p>
+              <a class="btn inquiry" href="mailto:info@dobaobjects.com">Inquire</a>
+            </div>
+          </article>
+          <article class="card">
+            <img src="soonplchldr.jpg" alt="Novo Doba piece 2" loading="lazy">
+            <div class="card__body">
+              <h3>Piece name 2</h3>
+              <p class="price">From 00 KM</p>
+              <a class="btn inquiry" href="mailto:info@dobaobjects.com">Inquire</a>
+            </div>
+          </article>
+          <article class="card">
+            <img src="soonplchldr.jpg" alt="Novo Doba piece 3" loading="lazy">
+            <div class="card__body">
+              <h3>Piece name 3</h3>
+              <p class="price">From 00 KM</p>
+              <a class="btn inquiry" href="mailto:info@dobaobjects.com">Inquire</a>
+            </div>
+          </article>
+          <article class="card">
+            <img src="soonplchldr.jpg" alt="Novo Doba piece 4" loading="lazy">
+            <div class="card__body">
+              <h3>Piece name 4</h3>
+              <p class="price">From 00 KM</p>
+              <a class="btn inquiry" href="mailto:info@dobaobjects.com">Inquire</a>
+            </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="limited" class="page">
+      <div class="container page-header">
+        <p class="breadcrumb"><a href="#home" data-link>Home</a> / Wood Doba</p>
+        <h1>Wood Doba</h1>
+        <p class="page-header__desc">Wood Doba consists of one-of-one jewellery and objects created through individual material intervention. Once they are gone, they are gone.</p>
+      </div>
+      <div class="container section">
+        <!-- Edit the name, about text and availability of each piece -->
+        <div class="product-grid">
+          <article class="card">
+            <img src="img-3277.jpg" alt="Wood Doba piece 1" loading="lazy">
+            <div class="card__body">
+              <h3>Wood Doba Sculptural </h3>
+              <p>About this piece: The base is made from Ebony wood, with hand textures and silver beads.</p>
+              <p class="availability">TBA</p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="img-3227.jpg" alt="Wood Doba piece 2" loading="lazy">
+            <div class="card__body">
+              <h3>Wood Doba Sculptural</h3>
+              <p>About this piece: The base is made from Ebony wood, with hand textures and silver beads.</p>
+              <p class="availability">TBA</p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="img-3216.jpg" alt="Wood Doba piece 3" loading="lazy">
+            <div class="card__body">
+              <h3>Wood Doba Sculptural</h3>
+              <p>About this piece: The base is made from Ebony wood, with hand textures and silver beads.</p>
+              <p class="availability">TBA</p>
+            </div>
+          </article>
+          <article class="card">
+            <img src="img-3206.jpg" alt="Wood Doba piece 4" loading="lazy">
+            <div class="card__body">
+              <h3>Wood Doba Sculptural</h3>
+              <p>About this piece: The base is made from Ebony wood, with hand textures and silver beads.</p>
+              <p class="availability">TBA</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="bold" class="page">
+      <div class="container page-header">
+        <p class="breadcrumb"><a href="#home" data-link>Home</a> / Gallery of Works</p>
+        <h1>Gallery of Works</h1>
+        <p class="page-header__desc">A curated visual archive of sculptural objects, custom work and artistic studies.</p>
+      </div>
+      <div class="container section">
+        <div class="gallery-grid">
+          <div class="gallery-item"><img src="n1.jpg" alt="Gallery work 1"></div>
+          <div class="gallery-item"><img src="doba-necklace-one-of-one.jpg" alt="Gallery work 2"></div>
+          <div class="gallery-item"><img src="wood-doba-sculptural-scorpio.jpg" alt="Gallery work 3"></div>
+          <div class="gallery-item"><img src="neck-n-set.jpg" alt="Gallery work 4"></div>
+          <div class="gallery-item"><img src="wood-doba-01.jpg" alt="Gallery work 5"></div>
+          <div class="gallery-item"><img src="wood-doba-02.jpg" alt="Gallery work 6"></div>
+          <div class="gallery-item"><img src="wood-doba-03.jpg" alt="Gallery work 7"></div>
+          <div class="gallery-item"><img src="vera-ring.jpg" alt="Gallery work 8"></div>
+          <div class="gallery-item"><img src="sjw9.jpg" alt="Gallery work 9"></div>
+          <div class="gallery-item"><img src="signet-orchid.jpg" alt="Gallery work 10"></div>
+           <div class="gallery-item"><img src="img-3064.jpg" alt="Gallery work 10"></div>
+           <div class="gallery-item"><img src="img-3055.jpg" alt="Gallery work 10"></div>
+           <div class="gallery-item"><img src="sig-2.jpg" alt="Gallery work 10"></div>
+          <div class="gallery-item"><img src="lasta-duo-pendant.jpg" alt="Gallery work 11"></div>
+          <div class="gallery-item"><img src="lasta-duo-pendant-back.jpg" alt="Gallery work 12"></div>
+          <div class="gallery-item"><img src="mlm.jpg" alt="Gallery work 13"></div>
+          <div class="gallery-item"><img src="mlml.jpg" alt="Gallery work 14"></div>
+          <div class="gallery-item"><img src="custom.jpg" alt="Gallery work 15"></div>
+          <div class="gallery-item"><img src="img-3143.jpg" alt="Gallery work 15"></div>
+          <div class="gallery-item"><img src="img-3131.jpg" alt="Gallery work 15"></div>
+          <div class="gallery-item"><img src="img-3070.jpg" alt="Gallery work 15"></div>
+         
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="page">
+      <div class="container page-header">
+        <p class="breadcrumb"><a href="#home" data-link>Home</a> / About</p>
+        <h1>Made in Sarajevo</h1>
+        <p class="page-header__desc">Local design, local hands, objects made to be kept.</p>
+      </div>
+      <div class="container about-page">
+        <h2>The city</h2>
+        <p>Sarajevo is where Doba Objects is designed and made. It is a city where old crafts and new ideas share the same streets, and where the sound and patience of handwork are still part of everyday life.</p>
+        <img class="wide" src="img-3216.jpg" alt="Sculptural ebony and silver ring" loading="lazy">
+        <h2>Local manufacture</h2>
+        <p>Pieces are made in small numbers, close to home. Forms are carved, cast, shaped and finished by hand, so the same base never turns out quite the same twice.</p>
+        <p>Working locally keeps every step close: the maker can follow a piece from the first idea to the final polish.</p>
+        <div class="duo">
+          <img src="fav.jpg" alt="Silver mirror pendant" loading="lazy">
+          <img src="img-3277.jpg" alt="Ebony ring with silver details" loading="lazy">
+        </div>
+        <h2>Local design</h2>
+        <p>We see jewellery as a personal object and a small wearable sculpture. Design here means giving craft a place in the present: lasting materials, slower production and less, but better.</p>
+        <h2>The author</h2>
+        <p>Amila Tihić (born 2000, Sarajevo) graduated in product design from the Academy of Fine Arts in Sarajevo. During her studies she was twice a finalist at Zagreb Design Week. After a one-year internship at ELIRD studio, learning jewellery from idea to finished product, she started Doba Objects.</p>
+        <a href="#contact" class="btn btn--ghost" data-link>Get in touch</a>
+      </div>
+    </section>
+
+    <section id="studio" class="page">
+      <div class="container page-header">
+        <p class="breadcrumb"><a href="#home" data-link>Home</a> / Studio</p>
+        <h1>Studio Structure & Production</h1>
+        <p class="page-header__desc">How our pieces are brought to life with intention and care.</p>
+      </div>
+      <div class="container">
+        <div class="info-content">
+          <p>Doba Objects operates as a small independent studio producing wearable objects. All design and production take place in Sarajevo under the direction of a single designer-maker.</p>
+          <p>The studio works across three collections:</p>
+          <ul>
+            <li><strong>Novo Doba:</strong> Wax-carved pieces, cast in solid metal. These designs are repeatable and made to order.</li>
+            <li><strong>Wood Doba:</strong> Pieces in ebony wood, or wood combined with silver, stones etc. Each piece is designed and finished individually. One of one. Once a Wood Doba piece is sold, that specific design is not repeated.</li>
+            <li><strong>Gallery of Works:</strong> Larger sculptural pieces produced on a bigger scale, one at a time. Experimental pieces and one-of-ones.</li>
+          </ul>
+          <p>No collection uses plating. All metal is solid. All wood is solid.</p>
+          <hr>
+          <h2>Ordering and production time</h2>
+          <p>All orders are produced individually. Production time depends on the collection and the current studio schedule. An estimated production window is communicated at the time of order, along with material prices, advance payment etc.</p>
+          <hr>
+          <h2>Custom work and commissions</h2>
+          <p>The studio accepts a limited number of custom commissions each year. Scope, price, and timing are agreed in writing before work begins.</p>
+          <hr>
+          <h2>Material clarity</h2>
+          <p>All pieces are either solid metal, solid wood, or a combination of solid metal and solid wood. The studio does not use plating or hollow forms to imitate weight. Natural variation in wood grain, minor casting marks, and hand finishing are part of the studio’s aesthetic and are not treated as defects.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="care" class="page">
+      <div class="container page-header">
+        <p class="breadcrumb"><a href="#home" data-link>Home</a> / How to Care</p>
+        <h1>How to Care</h1>
+        <p class="page-header__desc">Simple preservation steps to maintain the finish of your pieces over time.</p>
+      </div>
+      <div class="container">
+        <div class="info-content">
+          <h2>Solid metal</h2>
+          <p>Doba Objects metal pieces are solid throughout, not plated. Metal develops a natural patina through normal exposure to air and moisture.</p>
+          <p><span class="care-label">To clean</span>Use a soft polishing cloth for light tarnish. For deeper tarnish, use a standard polishing cloth or mild metal cleaning solution.</p>
+          <p><span class="care-label">To store</span>Keep pieces in a dry place away from direct humidity when not worn.</p>
+          <p><span class="care-label">To avoid</span>Avoid chlorine, perfume, and household cleaning chemicals applied directly to the piece.</p>
+          <hr>
+          <h2>Solid wood</h2>
+          <p>Wood pieces are solid wood, not veneered or laminated. Grain, density, and tone vary naturally from piece to piece.</p>
+          <p><span class="care-label">To clean</span>Wipe gently with a dry, soft cloth after wear. Avoid water and soap. To bring back the shine of the wood after prolonged use, apply a small amount of natural oil, such as olive oil, to its surface.</p>
+          <p><span class="care-label">To store</span>Keep away from prolonged direct sunlight and extreme heat, cold or humidity.</p>
+          <p><span class="care-label">To avoid</span>Do not submerge in water or wear while swimming or showering.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="page contact-page">
+      <div class="container">
+        <h1>Contact</h1>
+        <p class="section__intro">For inquiries, custom commissions, or questions, send a message or email info@dobaobjects.com.</p>
+        <form class="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+          <label>Name <input type="text" name="name" autocomplete="name" required></label>
+          <label>Email <input type="email" name="email" autocomplete="email" required></label>
+          <label>Message <textarea name="message" rows="5" required></textarea></label>
+          <button type="submit" class="btn">Send message</button>
+          <p class="form-status" role="status"></p>
+        </form>
+        <div class="socials">
+          <a href="https://www.instagram.com/YOUR_USERNAME" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
+          <a href="https://www.pinterest.com/YOUR_USERNAME" target="_blank" rel="noopener" aria-label="Pinterest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 21l3-11M9.8 14.5c3 2 7 0 6.5-3.5-.6-4-8.300-4-8.300 .8 0 1 .4 1.900 1 2.200"/></svg></a>
+          <a href="mailto:info@dobaobjects.com" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
+        </div>
+      </div>
+    </section>
   </main>
 
-<script>
-(function () {
-  var TIERS = {
-    base: { name: "Base", title: "Base — molded, repeatable", mult: 4.0, floor: 280 },
-    limited: { name: "Limited", title: "Limited — ebony / silver, made to order", mult: 4.6, floor: 500 },
-    bold: { name: "Bold", title: "Bold — statement, made to order", mult: 5.2, floor: 900 }
-  };
+  <footer class="footer">
+    <div class="container">
+      <p class="footer__brand">doba.objects</p>
+      <div class="socials">
+          <a href="https://www.instagram.com/YOUR_USERNAME" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
+          <a href="https://www.pinterest.com/YOUR_USERNAME" target="_blank" rel="noopener" aria-label="Pinterest"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 21l3-11M9.8 14.5c3 2 7 0 6.5-3.5-.6-4-8.300-4-8.300 .8 0 1 .4 1.900 1 2.200"/></svg></a>
+          <a href="mailto:info@dobaobjects.com" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
+        </div>
+      <p class="footer__copy">&copy; <span id="year">2026</span> doba.objects. All rights reserved.</p>
+    </div>
+  </footer>
 
-  var WOOD_LABELS = {
-    ebony: "Ebanovina · ebony",
-    abonos: "Abonos · subfossil wood",
-    other: "Other solid wood",
-    none: "No wood"
-  };
+  <script>
+    const menuToggle = document.querySelector('.menu-toggle');
+    const nav = document.querySelector('.nav');
+    const navBackdrop = document.querySelector('.nav-backdrop');
+    const pages = document.querySelectorAll('.page');
 
-  var PRESET_ORDER = [
-    "Base",
-    "Limited ebony and silver",
-    "Limited ebony silver and stone",
-    "Bold"
-  ];
-
-  var FIELD_DEFS = [
-    { key: "woodCost", label: "Wood piece cost", hint: "KM · blank / component · not used on Bold", value: 0 },
-    { key: "woodWaste", label: "Wood shaping loss", hint: "% extra blank risk / rework", value: 0 },
-    { key: "cncCost", label: "CNC / studio woodworking rent", hint: "KM · machine time, studio wood rent share", value: 0 },
-    { key: "grams", label: "Silver weight", hint: "grams finished silver before scrap buffer", value: 9 },
-    { key: "perG", label: "Silver price / gram", hint: "KM per gram solid silver", value: 5.5 },
-    { key: "scrap", label: "Silver scrap buffer", hint: "% sprue, filing, polish loss", value: 12 },
-    { key: "cast", label: "Casting / fabrication fee", hint: "KM external cast or technical fee", value: 25 },
-    { key: "stones", label: "Stones / pearls", hint: "KM total set stones", value: 0 },
-    { key: "findings", label: "Findings / chain / pins", hint: "clasps, jump rings, posts, chain", value: 8 },
-    { key: "cons", label: "Finishing consumables", hint: "wax, polish, abrasives, glue, oil", value: 8 },
-    { key: "ship", label: "Shipping / packaging", hint: "box, card, pouch, postage share", value: 15 },
-    { key: "hours", label: "Your hours", hint: "carve, set, finish, admin, photo", value: 3 },
-    { key: "rate", label: "Your hourly rate", hint: "KM per hour", value: 25 },
-    { key: "waste", label: "Failed-piece allowance", hint: "% of core materials + casting", value: 12 },
-    { key: "fee", label: "Payment + platform fee", hint: "% of retail", value: 6 }
-  ];
-
-  // Built-in presets only
-  var BUILTIN_PRESETS = {
-    "Base": {
-      tier: "base",
-      woodType: "none",
-      allowWoodPieceCost: true,
-      showBundle: true,
-      values: {
-        woodCost: 0,
-        woodWaste: 0,
-        cncCost: 0,
-        grams: 4,
-        perG: 5.5,
-        scrap: 12,
-        cast: 12,
-        stones: 0,
-        findings: 4,
-        cons: 5,
-        ship: 12,
-        hours: 1.5,
-        rate: 25,
-        waste: 10,
-        fee: 6
-      }
-    },
-    "Limited ebony and silver": {
-      tier: "limited",
-      woodType: "ebony",
-      allowWoodPieceCost: true,
-      showBundle: false,
-      values: {
-        woodCost: 32,
-        woodWaste: 8,
-        cncCost: 25,
-        grams: 6,
-        perG: 5.5,
-        scrap: 12,
-        cast: 18,
-        stones: 0,
-        findings: 6,
-        cons: 8,
-        ship: 15,
-        hours: 4,
-        rate: 28,
-        waste: 12,
-        fee: 6
-      }
-    },
-    "Limited ebony silver and stone": {
-      tier: "limited",
-      woodType: "ebony",
-      allowWoodPieceCost: true,
-      showBundle: false,
-      values: {
-        woodCost: 45,
-        woodWaste: 10,
-        cncCost: 30,
-        grams: 8,
-        perG: 5.5,
-        scrap: 12,
-        cast: 22,
-        stones: 35,
-        findings: 8,
-        cons: 10,
-        ship: 15,
-        hours: 5,
-        rate: 30,
-        waste: 12,
-        fee: 6
-      }
-    },
-    "Bold": {
-      tier: "bold",
-      woodType: "ebony",
-      allowWoodPieceCost: false,
-      showBundle: false,
-      values: {
-        woodCost: 0,
-        woodWaste: 0,
-        cncCost: 55,
-        grams: 28,
-        perG: 5.5,
-        scrap: 14,
-        cast: 45,
-        stones: 60,
-        findings: 18,
-        cons: 14,
-        ship: 22,
-        hours: 8,
-        rate: 32,
-        waste: 15,
-        fee: 6
-      }
+    function setMenu(open) {
+      menuToggle.classList.toggle('is-active', open);
+      nav.classList.toggle('is-open', open);
+      navBackdrop.classList.toggle('is-open', open);
+      menuToggle.setAttribute('aria-expanded', open);
+      menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     }
-  };
+    menuToggle.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+    navBackdrop.addEventListener('click', () => setMenu(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
-  var state = {
-    tier: "base",
-    currency: "KM",
-    woodType: "none",
-    allowWoodPieceCost: true,
-    showBundle: true,
-    rates: { EUR: 1.95583, GBP: 2.28, USD: 1.79 },
-    values: {},
-    preset: "Base"
-  };
-
-  var fieldInputs = {};
-
-  function num(v, fallback) {
-    if (typeof v === "number" && isFinite(v)) return v;
-    if (v == null) return fallback || 0;
-    var cleaned = String(v).replace(",", ".").replace(/[^\d.\-]/g, "");
-    var n = parseFloat(cleaned);
-    return isFinite(n) ? n : (fallback || 0);
-  }
-
-  function round10(n) {
-    return Math.ceil(n / 10) * 10;
-  }
-
-  function money(n, currency) {
-    var c = currency || state.currency;
-    if (c === "KM") return Math.round(n).toLocaleString("bs-BA") + " KM";
-    var rate = state.rates[c] || 1;
-    var converted = n / rate;
-    var symbol = c === "EUR" ? "€" : c === "GBP" ? "£" : "$";
-    if (converted < 1) return symbol + converted.toFixed(2);
-    return symbol + Math.round(converted).toLocaleString("en-US");
-  }
-
-  function defaultValues() {
-    return clone(BUILTIN_PRESETS["Base"].values);
-  }
-
-  function clone(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  }
-
-  function applyPresetMeta(name) {
-    var p = BUILTIN_PRESETS[name];
-    if (!p) {
-      state.allowWoodPieceCost = state.tier !== "bold";
-      state.showBundle = state.tier === "base" && name === "Base";
-      return;
+    function switchPage() {
+      let id = location.hash.slice(1);
+      if (![...pages].some(p => p.id === id)) id = 'home';
+      pages.forEach(p => p.classList.toggle('is-active', p.id === id));
+      nav.querySelectorAll('a').forEach(a => a.classList.toggle('is-active', a.hash === '#' + id));
+      setMenu(false);
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    state.allowWoodPieceCost = p.allowWoodPieceCost !== false;
-    state.showBundle = !!p.showBundle;
-  }
+    document.querySelectorAll('[data-link]').forEach(link => link.addEventListener('click', e => {
+      e.preventDefault();
+      history.pushState(null, '', link.hash);
+      switchPage();
+    }));
+    window.addEventListener('popstate', switchPage);
+    switchPage();
 
-  function load() {
-    var base = BUILTIN_PRESETS["Base"];
-    state.values = clone(base.values);
-    state.tier = base.tier;
-    state.woodType = base.woodType;
-    state.preset = "Base";
-    state.allowWoodPieceCost = true;
-    state.showBundle = true;
-
-    try {
-      var raw = localStorage.getItem("doba_pricing_wood_silver_v2");
-      if (!raw) return;
-      var data = JSON.parse(raw);
-      if (data.values) {
-        for (var k in data.values) {
-          if (Object.prototype.hasOwnProperty.call(data.values, k)) {
-            state.values[k] = num(data.values[k], state.values[k] || 0);
-          }
-        }
-      }
-      if (data.tier && TIERS[data.tier]) state.tier = data.tier;
-      if (data.currency) state.currency = data.currency;
-      if (data.woodType && WOOD_LABELS[data.woodType]) state.woodType = data.woodType;
-      if (data.rates) {
-        state.rates.EUR = num(data.rates.EUR, 1.95583);
-        state.rates.GBP = num(data.rates.GBP, 2.28);
-        state.rates.USD = num(data.rates.USD, 1.79);
-      }
-      if (data.preset && BUILTIN_PRESETS[data.preset]) {
-        state.preset = data.preset;
-      } else if (data.preset) {
-        state.preset = data.preset;
-      }
-      if (typeof data.allowWoodPieceCost === "boolean") {
-        state.allowWoodPieceCost = data.allowWoodPieceCost;
-      } else {
-        applyPresetMeta(state.preset);
-      }
-      if (typeof data.showBundle === "boolean") {
-        state.showBundle = data.showBundle;
-      } else {
-        state.showBundle = state.preset === "Base" || state.tier === "base";
-      }
-    } catch (e) {}
-  }
-
-  function save() {
-    try {
-      localStorage.setItem("doba_pricing_wood_silver_v2", JSON.stringify({
-        values: state.values,
-        tier: state.tier,
-        currency: state.currency,
-        woodType: state.woodType,
-        rates: state.rates,
-        preset: state.preset,
-        allowWoodPieceCost: state.allowWoodPieceCost,
-        showBundle: state.showBundle
-      }));
-
-      // Only store custom overrides for the four named presets
-      if (BUILTIN_PRESETS[state.preset]) {
-        var presets = getStoredCustomPresets();
-        presets[state.preset] = {
-          values: clone(state.values),
-          woodType: state.woodType,
-          tier: state.tier,
-          allowWoodPieceCost: state.allowWoodPieceCost,
-          showBundle: state.showBundle
-        };
-        localStorage.setItem("doba_presets_wood_silver_v2", JSON.stringify(presets));
-      }
-    } catch (e) {}
-  }
-
-  function getStoredCustomPresets() {
-    try {
-      var raw = localStorage.getItem("doba_presets_wood_silver_v2");
-      if (!raw) return {};
-      return JSON.parse(raw) || {};
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function getPresets() {
-    var out = {};
-    var stored = getStoredCustomPresets();
-    for (var i = 0; i < PRESET_ORDER.length; i++) {
-      var name = PRESET_ORDER[i];
-      var builtin = BUILTIN_PRESETS[name];
-      if (stored[name] && stored[name].values) {
-        out[name] = {
-          values: Object.assign(clone(builtin.values), stored[name].values),
-          woodType: stored[name].woodType || builtin.woodType,
-          tier: stored[name].tier || builtin.tier,
-          allowWoodPieceCost: typeof stored[name].allowWoodPieceCost === "boolean"
-            ? stored[name].allowWoodPieceCost
-            : builtin.allowWoodPieceCost,
-          showBundle: typeof stored[name].showBundle === "boolean"
-            ? stored[name].showBundle
-            : builtin.showBundle
-        };
-      } else {
-        out[name] = {
-          values: clone(builtin.values),
-          woodType: builtin.woodType,
-          tier: builtin.tier,
-          allowWoodPieceCost: builtin.allowWoodPieceCost,
-          showBundle: builtin.showBundle
-        };
-      }
-    }
-    return out;
-  }
-
-  function usesWood() {
-    return state.woodType !== "none";
-  }
-
-  function usesWoodPieceCost() {
-    return usesWood() && state.allowWoodPieceCost && state.preset !== "Bold" && state.tier !== "bold";
-  }
-
-  function calc(tierKey) {
-    var v = state.values;
-    var hasWood = state.woodType !== "none";
-    // Wood piece cost: all presets except Bold
-    var allowPiece = state.allowWoodPieceCost && tierKey !== "bold" && state.preset !== "Bold";
-    // If calculating comparison table for bold tier while on another preset, still zero piece cost only when preset is Bold
-    // User rule: wood piece cost for all presets except bold preset
-    allowPiece = hasWood && state.preset !== "Bold" && state.allowWoodPieceCost;
-    if (state.preset === "Bold") allowPiece = false;
-
-    var woodCostRaw = allowPiece ? num(v.woodCost) : 0;
-    var woodWastePct = allowPiece ? num(v.woodWaste) : 0;
-    var woodBlank = woodCostRaw * (1 + woodWastePct / 100);
-
-    var cnc = hasWood ? num(v.cncCost) : 0;
-    var wood = woodBlank + cnc;
-
-    var grams = num(v.grams);
-    var perG = num(v.perG);
-    var scrapPct = num(v.scrap);
-    var adjSilverG = grams * (1 + scrapPct / 100);
-    var silver = adjSilverG * perG;
-
-    var cast = num(v.cast);
-    var stones = num(v.stones);
-    var findings = num(v.findings);
-    var cons = num(v.cons);
-    var ship = num(v.ship);
-    var hours = num(v.hours);
-    var rate = num(v.rate);
-    var wastePct = num(v.waste);
-    var feePct = num(v.fee);
-
-    var coreMaterials = wood + silver + cast + stones + findings + cons;
-    var direct = coreMaterials + ship;
-    var waste = coreMaterials * (wastePct / 100);
-    var labour = hours * rate;
-    var cost = direct + waste + labour;
-
-    var otherMat = cast + findings + cons + ship;
-    var tier = TIERS[tierKey];
-    var raw = cost * tier.mult;
-    var rounded = round10(raw);
-    var retail = Math.max(rounded, tier.floor);
-    var fees = retail * (feePct / 100);
-    var net = retail - direct - waste - fees;
-    var margin = retail > 0 ? (net / retail) * 100 : 0;
-    var hourly = hours > 0 ? net / hours : 0;
-    var whole = round10(cost * 2);
-    var addon = Math.max(round10(cost * 0.4 * 4), 140);
-
-    var compositionBase = wood + silver + stones + labour + otherMat + waste;
-    function share(part) {
-      return compositionBase > 0 ? part / compositionBase : 0;
-    }
-
-    return {
-      woodBlank: woodBlank,
-      cnc: cnc,
-      wood: wood,
-      silver: silver,
-      stones: stones,
-      otherMat: otherMat,
-      adjSilverG: adjSilverG,
-      direct: direct,
-      waste: waste,
-      labour: labour,
-      cost: cost,
-      raw: raw,
-      rounded: rounded,
-      retail: retail,
-      fees: fees,
-      net: net,
-      margin: margin,
-      hourly: hourly,
-      whole: whole,
-      addon: addon,
-      floored: retail > rounded,
-      shares: {
-        wood: share(wood),
-        silver: share(silver),
-        stones: share(stones),
-        labour: share(labour),
-        other: share(otherMat + waste)
-      }
-    };
-  }
-
-  function renderPresets() {
-    var box = document.getElementById("presetList");
-    box.innerHTML = "";
-    var presets = getPresets();
-
-    for (var i = 0; i < PRESET_ORDER.length; i++) {
-      (function (name) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "preset-btn" + (name === state.preset ? " active" : "");
-        btn.textContent = name;
-        btn.onclick = function () {
-          var p = presets[name];
-          var builtin = BUILTIN_PRESETS[name];
-          state.preset = name;
-          state.values = clone(p.values);
-          state.woodType = p.woodType || builtin.woodType;
-          state.tier = p.tier || builtin.tier;
-          state.allowWoodPieceCost = builtin.allowWoodPieceCost;
-          state.showBundle = builtin.showBundle;
-
-          if (name === "Bold") {
-            state.values.woodCost = 0;
-            state.values.woodWaste = 0;
-            state.allowWoodPieceCost = false;
-            state.showBundle = false;
-          }
-
-          if (state.woodType === "none") {
-            state.values.woodCost = 0;
-            state.values.woodWaste = 0;
-            state.values.cncCost = 0;
-          }
-
-          document.getElementById("metal").value = "";
-          document.getElementById("woodPreset").value = "";
-          syncInputsFromState();
-          setActiveTiers();
-          save();
-          renderPresets();
-          render();
-        };
-        box.appendChild(btn);
-      })(PRESET_ORDER[i]);
-    }
-  }
-
-  function buildFields() {
-    var box = document.getElementById("fields");
-    box.innerHTML = "";
-    fieldInputs = {};
-
-    for (var i = 0; i < FIELD_DEFS.length; i++) {
-      (function (def) {
-        var row = document.createElement("div");
-        row.className = "field";
-        row.setAttribute("data-key", def.key);
-
-        var label = document.createElement("div");
-        label.className = "label";
-        label.innerHTML = def.label + '<span class="hint">' + def.hint + "</span>";
-
-        var input = document.createElement("input");
-        input.type = "text";
-        input.inputMode = "decimal";
-        input.autocomplete = "off";
-        input.spellcheck = false;
-        input.id = "field_" + def.key;
-        input.value = String(state.values[def.key] != null ? state.values[def.key] : def.value);
-
-        input.addEventListener("input", function () {
-          state.values[def.key] = num(input.value, 0);
-          save();
-          render();
-        });
-
-        input.addEventListener("change", function () {
-          state.values[def.key] = num(input.value, 0);
-          input.value = String(state.values[def.key]);
-          save();
-          render();
-        });
-
-        row.appendChild(label);
-        row.appendChild(input);
-        box.appendChild(row);
-        fieldInputs[def.key] = input;
-      })(FIELD_DEFS[i]);
-    }
-  }
-
-  function updateFieldVisibility() {
-    var hasWood = usesWood();
-    var showPiece = usesWoodPieceCost();
-    var isBold = state.preset === "Bold" || state.tier === "bold";
-
-    var pieceKeys = ["woodCost", "woodWaste"];
-    var woodKeys = ["cncCost"];
-    var i;
-
-    for (i = 0; i < pieceKeys.length; i++) {
-      var rowP = document.querySelector('.field[data-key="' + pieceKeys[i] + '"]');
-      if (rowP) rowP.style.display = showPiece ? "" : "none";
-    }
-
-    for (i = 0; i < woodKeys.length; i++) {
-      var rowC = document.querySelector('.field[data-key="' + woodKeys[i] + '"]');
-      if (rowC) rowC.style.display = hasWood ? "" : "none";
-    }
-
-    // Wood blank preset only when piece cost is allowed
-    var woodPresetField = document.getElementById("woodPresetField");
-    if (woodPresetField) {
-      woodPresetField.style.display = showPiece ? "" : "none";
-    }
-
-    // Bundle metric only on Base
-    var showBundle = state.preset === "Base" || (state.showBundle && state.tier === "base" && state.preset === "Base");
-    showBundle = state.preset === "Base";
-    var bundleMetric = document.getElementById("bundleMetric");
-    var metricGrid = document.getElementById("metricGrid");
-    if (bundleMetric) bundleMetric.classList.toggle("hidden", !showBundle);
-    if (metricGrid) metricGrid.classList.toggle("single", !showBundle);
-  }
-
-  function syncInputsFromState() {
-    for (var i = 0; i < FIELD_DEFS.length; i++) {
-      var key = FIELD_DEFS[i].key;
-      if (fieldInputs[key]) {
-        fieldInputs[key].value = String(state.values[key] != null ? state.values[key] : 0);
-      }
-    }
-    document.getElementById("currency").value = state.currency;
-    document.getElementById("woodType").value = state.woodType;
-    document.getElementById("rateEUR").value = String(state.rates.EUR);
-    document.getElementById("rateGBP").value = String(state.rates.GBP);
-    document.getElementById("rateUSD").value = String(state.rates.USD);
-    updateFieldVisibility();
-  }
-
-  function setActiveTiers() {
-    var buttons = document.querySelectorAll(".tier-btn");
-    for (var i = 0; i < buttons.length; i++) {
-      var btn = buttons[i];
-      if (btn.getAttribute("data-tier") === state.tier) {
-        btn.className = "tier-btn active";
-      } else {
-        btn.className = "tier-btn";
-      }
-    }
-  }
-
-  function setBar(id, ratio) {
-    var el = document.getElementById(id);
-    var pct = Math.max(0, Math.min(100, ratio * 100));
-    el.style.width = pct.toFixed(1) + "%";
-  }
-
-  function render() {
-    updateFieldVisibility();
-
-    var t = TIERS[state.tier];
-    var r = calc(state.tier);
-
-    document.getElementById("title").textContent = t.title;
-    document.getElementById("heroTier").textContent = t.name;
-    document.getElementById("heroRetail").textContent = money(r.retail);
-    document.getElementById("heroFx").textContent =
-      "≈ " + money(r.retail, "EUR") +
-      " · ≈ " + money(r.retail, "GBP") +
-      " · ≈ " + money(r.retail, "USD");
-
-    document.getElementById("chipWood").textContent = WOOD_LABELS[state.woodType] || "—";
-    document.getElementById("chipSilver").textContent = r.adjSilverG.toFixed(2) + " g adj.";
-    document.getElementById("chipStones").textContent = money(r.stones);
-
-    document.getElementById("outWoodBlank").textContent = money(r.woodBlank);
-    document.getElementById("outCnc").textContent = money(r.cnc);
-    document.getElementById("outWood").textContent = money(r.wood);
-    document.getElementById("outSilver").textContent = money(r.silver);
-    document.getElementById("outStones").textContent = money(r.stones);
-    document.getElementById("outOtherMat").textContent = money(r.otherMat);
-    document.getElementById("outDirect").textContent = money(r.direct);
-    document.getElementById("outWaste").textContent = money(r.waste);
-    document.getElementById("outLabour").textContent = money(r.labour);
-    document.getElementById("outCost").textContent = money(r.cost);
-    document.getElementById("outWhole").textContent = money(r.whole);
-    document.getElementById("outFees").textContent = "− " + money(r.fees);
-    document.getElementById("outProfit").textContent = money(r.net);
-    document.getElementById("outMargin").textContent = r.margin.toFixed(1) + "%";
-    document.getElementById("outHourly").textContent = money(r.hourly) + "/h";
-    document.getElementById("outBundle").textContent = money(r.retail + r.addon);
-    document.getElementById("outAdjSilver").textContent =
-      r.adjSilverG.toFixed(2) + " g · " + money(r.silver);
-
-    setBar("barWood", r.shares.wood);
-    setBar("barSilver", r.shares.silver);
-    setBar("barStones", r.shares.stones);
-    setBar("barLabour", r.shares.labour);
-    setBar("barOther", r.shares.other);
-    document.getElementById("pctWood").textContent = Math.round(r.shares.wood * 100) + "%";
-    document.getElementById("pctSilver").textContent = Math.round(r.shares.silver * 100) + "%";
-    document.getElementById("pctStones").textContent = Math.round(r.shares.stones * 100) + "%";
-    document.getElementById("pctLabour").textContent = Math.round(r.shares.labour * 100) + "%";
-    document.getElementById("pctOther").textContent = Math.round(r.shares.other * 100) + "%";
-
-    var floorEl = document.getElementById("flagFloor");
-    if (r.floored) {
-      floorEl.className = "flag warn";
-      floorEl.textContent =
-        "Tier floor lifted price from " + money(r.rounded) +
-        " to " + money(t.floor) +
-        ". Add materials/hours or move this design down a tier.";
-    } else {
-      floorEl.className = "flag good";
-      floorEl.textContent =
-        "Price clears the " + t.name + " floor of " + money(t.floor) + " on its own.";
-    }
-
-    var gbp = r.retail / (state.rates.GBP || 2.28);
-    var benchEl = document.getElementById("flagBench");
-    var msg = "";
-    if (gbp < 150) {
-      benchEl.className = "flag warn";
-      msg = "≈ £" + Math.round(gbp) + " — below your 150–450 GBP band.";
-    } else if (gbp > 450) {
-      benchEl.className = "flag";
-      msg = "≈ £" + Math.round(gbp) + " — above your band. Fine for Bold if presentation supports it.";
-    } else {
-      benchEl.className = "flag good";
-      msg = "≈ £" + Math.round(gbp) + " — inside your 150–450 GBP band.";
-    }
-    if (r.margin < 40) {
-      benchEl.className = "flag bad";
-      msg += " Margin under 40% is not sustainable.";
-    }
-    benchEl.textContent = msg;
-
-    var matEl = document.getElementById("flagMaterial");
-    if (state.preset === "Bold") {
-      matEl.className = "flag good";
-      matEl.textContent = "Bold: no wood piece cost. CNC/studio wood rent applies when wood is selected. Silver + stones as entered.";
-    } else if (!usesWood() && num(state.values.stones) <= 0) {
-      matEl.className = "flag";
-      matEl.textContent = "Base silver-led piece. No wood or stone component costed. Modular add-on available.";
-    } else if (usesWood() && num(state.values.stones) > 0) {
-      matEl.className = "flag good";
-      matEl.textContent =
-        WOOD_LABELS[state.woodType] + " piece cost + CNC/studio rent + solid silver + stones.";
-    } else if (usesWood()) {
-      matEl.className = "flag good";
-      matEl.textContent =
-        WOOD_LABELS[state.woodType] + " piece cost + CNC/studio rent + solid silver.";
-    } else {
-      matEl.className = "flag good";
-      matEl.textContent = "Solid silver + stones. Silver scrap buffer included.";
-    }
-
-    var compare = document.getElementById("compare");
-    compare.innerHTML = "";
-    var keys = ["base", "limited", "bold"];
-    for (var i = 0; i < keys.length; i++) {
-      var key = keys[i];
-      var c = calc(key);
-      var tr = document.createElement("tr");
-      if (key === state.tier) tr.className = "active";
-      tr.innerHTML =
-        "<td>" + TIERS[key].name + "</td>" +
-        "<td>" + TIERS[key].mult.toFixed(1) + "</td>" +
-        "<td>" + money(c.retail) + "</td>" +
-        "<td>" + money(c.net) + "</td>" +
-        "<td>" + c.margin.toFixed(0) + "%</td>";
-      compare.appendChild(tr);
-    }
-  }
-
-  function bindTiers() {
-    var buttons = document.querySelectorAll(".tier-btn");
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].addEventListener("click", function (e) {
-        var tier = e.currentTarget.getAttribute("data-tier");
-        if (!TIERS[tier]) return;
-        state.tier = tier;
-
-        // Keep preset names as source of wood-piece rules:
-        // switching tier alone does not rename preset, but Bold tier hides piece cost if preset is Bold
-        if (state.preset === "Base" && tier !== "base") {
-          state.showBundle = false;
-        }
-        if (state.preset === "Base" && tier === "base") {
-          state.showBundle = true;
-        }
-        if (state.preset === "Bold") {
-          state.allowWoodPieceCost = false;
-          state.values.woodCost = 0;
-          state.values.woodWaste = 0;
-          state.showBundle = false;
-        }
-
-        setActiveTiers();
-        updateFieldVisibility();
-        save();
-        render();
-      });
-    }
-  }
-
-  function bindCurrencyControls() {
-    document.getElementById("currency").addEventListener("change", function (e) {
-      state.currency = e.target.value;
-      save();
-      render();
+    // Email links filled in from each card’s name and price
+    document.querySelectorAll('#novo-doba .card').forEach(card => {
+      const name = card.querySelector('h3').textContent;
+      const price = card.querySelector('.price')?.textContent;
+      const subject = encodeURIComponent('Inquiry: ' + name);
+      const body = encodeURIComponent('Hello,\n\nI am interested in ' + name + (price ? ' (' + price + ')' : '') + '.\n\n');
+      card.querySelector('.inquiry').href = 'mailto:info@dobaobjects.com?subject=' + subject + '&body=' + body;
     });
 
-    document.getElementById("woodType").addEventListener("change", function (e) {
-      state.woodType = e.target.value;
-
-      if (state.woodType === "none") {
-        state.values.woodCost = 0;
-        state.values.woodWaste = 0;
-        state.values.cncCost = 0;
-        if (fieldInputs.woodCost) fieldInputs.woodCost.value = "0";
-        if (fieldInputs.woodWaste) fieldInputs.woodWaste.value = "0";
-        if (fieldInputs.cncCost) fieldInputs.cncCost.value = "0";
-      } else {
-        // CNC default when enabling wood
-        if (num(state.values.cncCost) === 0) {
-          state.values.cncCost = state.preset === "Bold" ? 55 : 25;
-          if (fieldInputs.cncCost) fieldInputs.cncCost.value = String(state.values.cncCost);
-        }
-        // Wood piece cost only if allowed (not Bold)
-        if (state.preset !== "Bold" && state.allowWoodPieceCost && num(state.values.woodCost) === 0) {
-          state.values.woodCost = state.woodType === "abonos" ? 45 : 32;
-          state.values.woodWaste = 8;
-          if (fieldInputs.woodCost) fieldInputs.woodCost.value = String(state.values.woodCost);
-          if (fieldInputs.woodWaste) fieldInputs.woodWaste.value = String(state.values.woodWaste);
-        }
-        if (state.preset === "Bold") {
-          state.values.woodCost = 0;
-          state.values.woodWaste = 0;
-          if (fieldInputs.woodCost) fieldInputs.woodCost.value = "0";
-          if (fieldInputs.woodWaste) fieldInputs.woodWaste.value = "0";
-        }
-      }
-
-      updateFieldVisibility();
-      save();
-      render();
-    });
-
-    document.getElementById("metal").addEventListener("change", function (e) {
-      var val = e.target.value;
-      if (!val) return;
-      state.values.perG = num(val);
-      if (fieldInputs.perG) fieldInputs.perG.value = String(state.values.perG);
-      save();
-      render();
-    });
-
-    document.getElementById("woodPreset").addEventListener("change", function (e) {
-      var val = e.target.value;
-      if (!val) return;
-      if (state.preset === "Bold") return;
-      if (state.woodType === "none") {
-        state.woodType = "ebony";
-        document.getElementById("woodType").value = "ebony";
-      }
-      state.values.woodCost = num(val);
-      if (num(state.values.woodWaste) === 0) state.values.woodWaste = 8;
-      if (num(state.values.cncCost) === 0) state.values.cncCost = 25;
-      if (fieldInputs.woodCost) fieldInputs.woodCost.value = String(state.values.woodCost);
-      if (fieldInputs.woodWaste) fieldInputs.woodWaste.value = String(state.values.woodWaste);
-      if (fieldInputs.cncCost) fieldInputs.cncCost.value = String(state.values.cncCost);
-      updateFieldVisibility();
-      save();
-      render();
-    });
-
-    document.getElementById("rateEUR").addEventListener("input", function (e) {
-      state.rates.EUR = num(e.target.value, 1.95583);
-      save();
-      render();
-    });
-    document.getElementById("rateGBP").addEventListener("input", function (e) {
-      state.rates.GBP = num(e.target.value, 2.28);
-      save();
-      render();
-    });
-    document.getElementById("rateUSD").addEventListener("input", function (e) {
-      state.rates.USD = num(e.target.value, 1.79);
-      save();
-      render();
-    });
-  }
-
-  function bindActions() {
-    document.getElementById("btnSave").addEventListener("click", function () {
-      // Save overrides into the active named preset only
-      if (!BUILTIN_PRESETS[state.preset]) {
-        window.alert("Select one of the four presets first: Base, Limited ebony and silver, Limited ebony silver and stone, or Bold.");
+    const form = document.querySelector('.contact-form');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const status = form.querySelector('.form-status');
+      const data = new FormData(form);
+      // Until a Formspree ID is added, open the visitor's email app instead
+      if (form.action.includes('YOUR_FORM_ID')) {
+        const body = data.get('message') + '\n\n' + data.get('name') + '\n' + data.get('email');
+        location.href = 'mailto:info@dobaobjects.com?subject=' + encodeURIComponent('Website message') + '&body=' + encodeURIComponent(body);
+        status.textContent = 'Your email app should open. Press send there to finish.';
         return;
       }
-      save();
-      renderPresets();
-      var btn = document.getElementById("btnSave");
-      btn.textContent = "Saved";
-      setTimeout(function () { btn.textContent = "Save preset"; }, 1000);
-    });
-
-    document.getElementById("btnReset").addEventListener("click", function () {
-      if (!window.confirm("Reset to Base preset defaults?")) return;
+      status.textContent = 'Sending…';
       try {
-        localStorage.removeItem("doba_pricing_wood_silver_v2");
-        localStorage.removeItem("doba_presets_wood_silver_v2");
-      } catch (e) {}
-
-      var base = BUILTIN_PRESETS["Base"];
-      state.values = clone(base.values);
-      state.rates = { EUR: 1.95583, GBP: 2.28, USD: 1.79 };
-      state.currency = "KM";
-      state.tier = "base";
-      state.woodType = "none";
-      state.preset = "Base";
-      state.allowWoodPieceCost = true;
-      state.showBundle = true;
-      document.getElementById("metal").value = "";
-      document.getElementById("woodPreset").value = "";
-      syncInputsFromState();
-      setActiveTiers();
-      save();
-      renderPresets();
-      render();
-    });
-
-    document.getElementById("btnPrint").addEventListener("click", function () {
-      window.print();
-    });
-
-    document.getElementById("btnCsv").addEventListener("click", function () {
-      var rows = [];
-      rows.push(["field", "value"]);
-      rows.push(["preset", state.preset]);
-      rows.push(["wood_type", state.woodType]);
-      rows.push(["allow_wood_piece_cost", state.preset !== "Bold"]);
-      for (var i = 0; i < FIELD_DEFS.length; i++) {
-        rows.push([FIELD_DEFS[i].label, state.values[FIELD_DEFS[i].key]]);
+        const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error();
+        form.reset();
+        status.textContent = 'Thank you, your message has been sent.';
+      } catch {
+        status.textContent = 'Sending failed. Please email info@dobaobjects.com.';
       }
-      rows.push(["EUR rate", state.rates.EUR]);
-      rows.push(["GBP rate", state.rates.GBP]);
-      rows.push(["USD rate", state.rates.USD]);
-      rows.push([]);
-      rows.push([
-        "tier", "multiplier", "floor_KM", "retail_KM", "cost_KM",
-        "wood_blank_KM", "cnc_KM", "wood_total_KM", "silver_KM", "stones_KM",
-        "net_KM", "margin_pct", "hourly_KM"
-      ]);
-
-      var keys = ["base", "limited", "bold"];
-      for (var j = 0; j < keys.length; j++) {
-        var k = keys[j];
-        var c = calc(k);
-        rows.push([
-          TIERS[k].name,
-          TIERS[k].mult,
-          TIERS[k].floor,
-          Math.round(c.retail),
-          Math.round(c.cost),
-          Math.round(c.woodBlank),
-          Math.round(c.cnc),
-          Math.round(c.wood),
-          Math.round(c.silver),
-          Math.round(c.stones),
-          Math.round(c.net),
-          c.margin.toFixed(1),
-          Math.round(c.hourly)
-        ]);
-      }
-
-      var csv = rows.map(function (row) {
-        return row.map(function (cell) {
-          return '"' + String(cell).replace(/"/g, '""') + '"';
-        }).join(",");
-      }).join("\n");
-
-      var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = "doba-pricing.csv";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 500);
     });
-  }
 
-  function init() {
-    load();
-    // Ensure values object has cncCost even for older saves
-    if (state.values.cncCost == null) state.values.cncCost = 0;
-    if (state.preset === "Bold") {
-      state.allowWoodPieceCost = false;
-      state.showBundle = false;
-      state.values.woodCost = 0;
-      state.values.woodWaste = 0;
-    }
-    if (state.preset === "Base") {
-      state.showBundle = true;
-    }
-    buildFields();
-    bindTiers();
-    bindCurrencyControls();
-    bindActions();
-    syncInputsFromState();
-    setActiveTiers();
-    renderPresets();
-    render();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-})();
-</script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
